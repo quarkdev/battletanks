@@ -1,11 +1,16 @@
 <?php
+    require '../vendor/autoload.php';
+
+    $dotenv = Dotenv\Dotenv::createImmutable( __DIR__ . '/..' );
+    $dotenv->load();
+
     // check for ajax
-    if(isset($_POST['ajax'])) {
+    if ( isset( $_POST['ajax'] ) ) {
         // connect to db
-        $conn_string = "host=ec2-174-129-1-179.compute-1.amazonaws.com port=5432 dbname=d6e1frjth87pfd user=cizbwdxggeralb password=Vxbh0ac32QujliNdiV74wBe11N sslmode=require";
+        $conn_string = "host={$_ENV['DB_HOST']} port={$_ENV['DB_PORT']} dbname={$_ENV['DB_NAME']} user={$_ENV['DB_USER']} password={$_ENV['DB_USER_PASS']} sslmode=require";
         $conn = pg_connect($conn_string);
         
-        if ($conn) {
+        if ( $conn ) {
             $query = "INSERT INTO high_score (map, player, wave, score) VALUES ('{$_POST['map']}', '{$_POST['player']}', {$_POST['wave']}, {$_POST['score']})";
             pg_query($conn, $query);
             echo 'ok';
