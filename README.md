@@ -17,4 +17,4 @@ local play only, websockets-based multiplayer to come
 
 ### LIVE DEMO
 
-http://battletanks.herokuapp.com
+http://battletanks.keela.dev

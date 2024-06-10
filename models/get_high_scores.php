@@ -8,14 +8,15 @@
 
     // check for ajax
     if ( isset( $_POST['ajax'] ) ) {
-        // connect to db
-        $conn_string = "host={$_ENV['DB_HOST']} port={$_ENV['DB_PORT']} dbname={$_ENV['DB_NAME']} user={$_ENV['DB_USER']} password={$_ENV['DB_USER_PASS']} sslmode=require";
-        $conn = pg_connect($conn_string);
+        // connect to mysql
+        $conn = mysqli_connect( $_ENV['DB_HOST'], $_ENV['DB_USER'], $_ENV['DB_USER_PASS'], $_ENV['DB_NAME'] );
         
         $query = "SELECT * FROM high_score ORDER BY score DESC LIMIT 15";
-        $result = pg_query($conn, $query);
-        
-        while ( $row = pg_fetch_object( $result ) ) {
+
+        $result = mysqli_query( $conn, $query );
+
+        // loop through results
+        while ( $row = mysqli_fetch_object( $result ) ) {
             array_push(
                 $data,
                 array(
