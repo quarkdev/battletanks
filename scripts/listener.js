@@ -1,5 +1,22 @@
 /* Module: LISTENER */
 
+// Open the wave-break shop screens from the pause menu or the in-game SHOP
+// panel. Kept in one place so touch users get a large target too.
+function showShopScreen(kind) {
+    if (ui_location !== 'game' || GLOBALS.botCount !== 0) { return; }
+
+    if ($('#pause-menu').css('display') === 'none') { pause(); }
+
+    if (kind === 'upgrades') {
+        TANK.upgrade.refresh();
+        $('#upgrades-screen').show();
+    }
+    else {
+        TANK.consumable.refresh();
+        $('#consumables-screen').show();
+    }
+}
+
 // EVENT LISTENERS
 function attachMenuEventListeners() {
     $('#start-game').click(function () {
@@ -88,6 +105,7 @@ function attachMenuEventListeners() {
             // resume timers
             UTIL.timer.resumeAll();
             UTIL.playMusic(backgroundMusic);
+            if (typeof TOUCH !== 'undefined') { TOUCH.resume(); }
         }
         if (ui_location == 'editor') editor();
     });
@@ -95,6 +113,7 @@ function attachMenuEventListeners() {
     $('.main-menu').click(function() {
         UTIL.stopMusic(backgroundMusic);
         LOAD.worker.terminateAll();
+        if (typeof TOUCH !== 'undefined') { TOUCH.hide(); }
     
         cancelAnimationFrame(mainAnimation);
         cancelAnimationFrame(editorAnimation);
@@ -236,21 +255,11 @@ function gameKeyDownEvent(e) {
     }
     else if (e.keyCode === 85 && e.altKey) {
         // letter u, show upgrades screen if in-game
-        if (ui_location === 'game' && $('#upgrades-screen').css('display') === 'none' && GLOBALS.botCount === 0) {
-            // show upgrades screen only in-game and when there are no active bots
-            pause();
-            TANK.upgrade.refresh();
-            $('#upgrades-screen').show();
-        }
+        if ($('#upgrades-screen').css('display') === 'none') { showShopScreen('upgrades'); }
     }
     else if (e.keyCode === 67 && e.altKey) {
-        // letter c, show upgrades screen if in-game
-        if (ui_location === 'game' && $('#consumables-screen').css('display') === 'none' && GLOBALS.botCount === 0) {
-            // show consumables screen only in-game and when there are no active bots
-            pause();
-            TANK.consumable.refresh();
-            $('#consumables-screen').show();
-        }
+        // letter c, show consumables screen if in-game
+        if ($('#consumables-screen').css('display') === 'none') { showShopScreen('consumables'); }
     }
     else if (e.keyCode === 97 || e.keyCode === 98 || e.keyCode === 99 || e.keyCode === 100 || e.keyCode === 101 || (e.keyCode > 48 && e.keyCode < 54)) {
         switch (e.keyCode) {

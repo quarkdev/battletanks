@@ -14,6 +14,8 @@ var menu = function() {
 };
 
 var pause = function () {
+    if (typeof TOUCH !== 'undefined') { TOUCH.hide(); }
+
     // stop the main interval
     if (ui_location === 'game') {
         cancelAnimationFrame(mainAnimation);
@@ -32,6 +34,7 @@ var pause = function () {
     }
 
     // show pause menu
+    $('.pause-shop-extra').toggle(ui_location === 'game' && GLOBALS.botCount === 0);
     if (ui_location == 'game') $('#pause-menu').show();
     else if (ui_location == 'editor') $('#editor-menu').show();
     
@@ -44,45 +47,89 @@ var reset = function() {
 };
 
 
+// Shortest signed difference between two angles, in (-180, 180].
+function normalizeAngle180(angle) {
+    angle = angle % 360;
+    if (angle > 180) { angle -= 360; }
+    if (angle <= -180) { angle += 360; }
+    return angle;
+}
+
 // UPDATE SCENE
 var update = function(delta) {
     
-    /* turn tank body to direction */
-    if (37 in keysDown || 65 in keysDown) { // left arrow pressed
-        player.turnBody(delta, 'ccw');
+    var keyTurnLeft = 37 in keysDown || 65 in keysDown;
+    var keyTurnRight = 39 in keysDown || 68 in keysDown;
+    var keyForward = 38 in keysDown || 87 in keysDown;
+    var keyReverse = 40 in keysDown || 83 in keysDown;
+    var keyboardMoving = keyTurnLeft || keyTurnRight || keyForward || keyReverse;
+
+    if (keyboardMoving) {
+        /* keyboard controls keep their original tank-style behaviour */
+        if (keyTurnLeft) { player.turnBody(delta, 'ccw'); }
+        if (keyTurnRight) { player.turnBody(delta, 'cw'); }
+        if (!keyTurnLeft && !keyTurnRight) { player.turnBody(delta, 'hold'); }
+
+        if (keyForward) { player.move(delta, 'forward'); }
+        else if (!keyReverse) { player.move(delta, 'forward-stop'); }
+
+        if (keyReverse) { player.move(delta, 'reverse'); }
+        else if (!keyForward) { player.move(delta, 'reverse-stop'); }
+    }
+    else {
+        var touchMove = (typeof TOUCH !== 'undefined' && TOUCH.moveActive()) ? TOUCH.getMoveVector() : null;
+
+        if (touchMove && touchMove.magnitude > 0) {
+            // The stick points at a world direction. Rotate the hull toward it,
+            // then drive forward. Targets behind the tank turn first instead of
+            // driving the wrong way.
+            var diff = normalizeAngle180(touchMove.angle - player.config.hAngle);
+            var absDiff = Math.abs(diff);
+            var turnStep = player.config.sSpeed * delta;
+
+            if (absDiff > 0.5 && turnStep > 0) {
+                // Slightly boost touch steering so a 180-degree turn does not
+                // feel sluggish on a phone; the clamp still prevents overshoot.
+                var turnMod = Math.min(1.75, absDiff / turnStep);
+                player.turnBody(delta * turnMod, diff > 0 ? 'ccw' : 'cw');
+            }
+            else {
+                player.turnBody(delta, 'hold');
+            }
+
+            var alignment = Math.max(0, Math.cos(diff * Math.PI / 180));
+            var throttle = touchMove.magnitude * alignment;
+
+            if (throttle > 0.02) {
+                player.move(delta * throttle, 'forward');
+            }
+            else {
+                player.move(delta, 'forward-stop');
+                player.move(delta, 'reverse-stop');
+            }
+        }
+        else {
+            player.turnBody(delta, 'hold');
+            player.move(delta, 'forward-stop');
+            player.move(delta, 'reverse-stop');
+        }
     }
     
-    if (39 in keysDown || 68 in keysDown) { // right arrow pressed
-        player.turnBody(delta, 'cw');
-    }
-    
-    if (!(37 in keysDown) && !(39 in keysDown) && !(65 in keysDown) && !(68 in keysDown)) { // no left/right arrows pressed
-        player.turnBody(delta, 'hold');
-    }
-    
-    if (38 in keysDown || 87 in keysDown) { // up arrow pressed
-        player.move(delta, 'forward');
-    }
-    else if (!(40 in keysDown) && !(83 in keysDown)) {
-        player.move(delta, 'forward-stop');
-    }
-    
-    if (40 in keysDown || 83 in keysDown) { // down arrow pressed
-        player.move(delta, 'reverse');
-    }
-    else if (!(38 in keysDown) && !(87 in keysDown)) {
-        player.move(delta, 'reverse-stop');
-    }
-    
-    if (mouseDownLeft) {
+    if (mouseDownLeft || (typeof TOUCH !== 'undefined' && TOUCH.isFiring())) {
         player.fire();
         $('#ammo-count').html(player.config.ammo);
     }
     
     player.frame(delta); // run all frame callbacks
     
-    /* turn turret (based on current facing angle) */
-    player.turnTurret(delta, mousePos.mX + camera.xView, mousePos.mY + camera.yView);
+    /* turn turret: touch aim keeps its last screen-space aim point, mouse otherwise */
+    if (typeof TOUCH !== 'undefined' && TOUCH.aimActive()) {
+        var aimTarget = TOUCH.getAimTarget(player);
+        player.turnTurret(delta, aimTarget.x, aimTarget.y);
+    }
+    else {
+        player.turnTurret(delta, mousePos.mX + camera.xView, mousePos.mY + camera.yView);
+    }
     
     // save current rdd value
     var cRdd = GLOBALS.rdd;
@@ -538,6 +585,7 @@ var main = function () {
                 });
             });
             GLOBALS.map.postgame = true;
+            if (typeof TOUCH !== 'undefined') { TOUCH.hide(); }
         }
     }
 
@@ -684,6 +732,7 @@ var main = function () {
                     });
                 });
                 GLOBALS.map.postgame = true;
+                if (typeof TOUCH !== 'undefined') { TOUCH.hide(); }
             }
         }
     }
@@ -728,6 +777,8 @@ var start = function () {
         $('#gold-count').html(player.config.coins);
         GLOBALS.abotCount = 0; // reset ally bot count (also used as a uid)
         
+        if (typeof TOUCH !== 'undefined') { TOUCH.startGame(); }
+
         /*
         givePowerUpInterval = new Interval(function() {
             MAP.grantPowerUps();
@@ -743,6 +794,7 @@ var start = function () {
 var startMapEditor = function () {
     
     ui_location = 'editor';
+    if (typeof TOUCH !== 'undefined') { TOUCH.hide(); }
 
     // clear the arrays
     powerups.length = 0;
@@ -772,6 +824,8 @@ var cleartwe = function () {
 };
 
 var showGameOver = function (state) {
+    if (typeof TOUCH !== 'undefined') { TOUCH.hide(); }
+
     var gk_div = document.getElementById('gos-kills');
     
     // stop the main interval

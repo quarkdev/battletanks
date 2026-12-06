@@ -218,3 +218,11 @@ node_modules/
 
 vendor/
 .env
+
+# Local dev server runtime files
+.server-*.pid
+.server-*.log
+.server-*.err.log
+.server.pid
+.server.log
+.server.err.log

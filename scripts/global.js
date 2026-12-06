@@ -37,6 +37,10 @@ var GLOBALS = (function () {
                 m.settings.sfxVol = _sfxv;
                 UTIL.setSfxVol(m.settings.sfxVol);
                 
+                // touch control preference: auto | on | off
+                m.settings.touch = $('#set-touch').val();
+                if (typeof TOUCH !== 'undefined') { TOUCH.refreshMode(); }
+
                 // save to localstorage
                 function replacer(key, value) {
                     if (key=='set') return undefined;
@@ -67,7 +71,8 @@ var GLOBALS = (function () {
             ssoh: 1,
             ssod: 1,
             mscVol : 100,
-            sfxVol : 100
+            sfxVol : 100,
+            touch : 'auto' // on-screen controls: auto | on | off
         },
         ui : {
             active : {

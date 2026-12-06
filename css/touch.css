@@ -1,0 +1,265 @@
+/* Touch controls & fullscreen chrome.
+ *
+ * These elements sit outside the scaled #stage, so they stay finger-sized on
+ * every screen. They are only displayed while a game is running on a device
+ * that uses touch (body.touch-game), except for the fullscreen button, which
+ * is useful everywhere.
+ */
+
+:root {
+    --touch-stick-size: clamp(96px, 24vmin, 148px);
+    --touch-edge-left: max(14px, env(safe-area-inset-left));
+    --touch-edge-right: max(14px, env(safe-area-inset-right));
+    --touch-edge-top: max(8px, env(safe-area-inset-top));
+    --touch-edge-bottom: max(14px, env(safe-area-inset-bottom));
+}
+
+body.touch-game {
+    touch-action: none;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body.touch-game #game-screen {
+    touch-action: none;
+}
+
+.touch-ui {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: none;
+    pointer-events: none;
+}
+
+body.touch-game .touch-ui {
+    display: block;
+}
+
+/* ---- Movement stick ------------------------------------------------------ */
+
+.touch-stick {
+    position: absolute;
+    width: var(--touch-stick-size);
+    height: var(--touch-stick-size);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 50% 42%, rgba(28, 46, 64, 0.55), rgba(0, 0, 0, 0.42) 72%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+        inset 0 0 26px rgba(0, 0, 0, 0.5),
+        0 0 0 6px rgba(0, 0, 0, 0.14);
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    transition: border-color 0.12s ease-out, box-shadow 0.12s ease-out;
+}
+
+.touch-stick.is-touched {
+    border-color: rgba(90, 160, 255, 0.65);
+    box-shadow:
+        inset 0 0 26px rgba(0, 0, 0, 0.5),
+        0 0 22px rgba(0, 88, 179, 0.35);
+}
+
+#touch-move {
+    left: var(--touch-edge-left);
+    bottom: var(--touch-edge-bottom);
+}
+
+.touch-stick-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 44%;
+    height: 44%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, rgba(104, 178, 255, 0.92), rgba(0, 88, 179, 0.82) 68%);
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+    will-change: transform;
+}
+
+.touch-stick-label {
+    position: absolute;
+    left: 50%;
+    bottom: 7%;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    pointer-events: none;
+}
+
+/* ---- Aim/fire hint ------------------------------------------------------ */
+
+.touch-aim-hint {
+    position: absolute;
+    right: var(--touch-edge-right);
+    bottom: var(--touch-edge-bottom);
+    max-width: 44vw;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1.3;
+    letter-spacing: 0.1em;
+    text-align: right;
+    pointer-events: none;
+    transition: opacity 0.3s ease-out;
+}
+
+.touch-aim-hint.is-hidden {
+    opacity: 0;
+}
+
+.touch-aim-hint-icon {
+    font-size: 26px;
+    line-height: 1;
+    opacity: 0.75;
+}
+
+/* ---- Fullscreen / pause chrome ------------------------------------------ */
+
+.screen-chrome {
+    position: fixed;
+    top: var(--touch-edge-top);
+    right: var(--touch-edge-right);
+    z-index: 9500;
+    display: flex;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.chrome-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    opacity: 0.62;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.15s ease-out, background-color 0.15s ease-out;
+}
+
+.chrome-btn:hover,
+.chrome-btn:focus-visible {
+    opacity: 1;
+    background: rgba(0, 88, 179, 0.75);
+    outline: none;
+}
+
+.chrome-btn svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    pointer-events: none;
+}
+
+.chrome-btn svg[hidden] {
+    display: none;
+}
+
+#touch-pause {
+    display: none;
+}
+
+body.touch-game #touch-pause {
+    display: flex;
+}
+
+#fs-toggle.is-fullscreen {
+    opacity: 0.85;
+}
+
+#fs-toggle[hidden] {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .chrome-btn {
+        width: 44px;
+        height: 44px;
+        opacity: 0.55;
+    }
+}
+
+/* ---- Toast -------------------------------------------------------------- */
+
+.fs-toast {
+    position: fixed;
+    left: 50%;
+    bottom: var(--touch-edge-bottom);
+    z-index: 10000;
+    max-width: min(560px, calc(100vw - 32px));
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(0, 0, 0, 0.88);
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.35;
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, 12px);
+    pointer-events: none;
+    transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+
+.fs-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* The movement stick occupies the bottom-left corner. Slide the ammo/inventory
+   HUD inward (keeping its bottom edge) so it does not sit under a thumb.
+   Coordinates are in the 1024x608 stage design space. */
+body.touch-game #inventory-hud {
+    left: 220px;
+}
+
+body.touch-game #ammo-count {
+    left: 760px;
+}
+
+.settings-action {
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    background: #0058b3;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.settings-action:hover,
+.settings-action:focus-visible {
+    background: #fff;
+    color: #0058b3;
+    outline: none;
+}
+
+/* Fullscreen canvas: remove any flash of the old page background. */
+:fullscreen,
+:-webkit-full-screen {
+    background-color: #000;
+}

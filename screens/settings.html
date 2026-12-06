@@ -50,6 +50,26 @@
                 <input id="set-sfxVol" type="number" min="0" max="200" value="100" />
             </td>
         </tr>
+        <tr>
+            <td class="settings-table-col1">
+                <span style="color: #fff;">Touch Controls:</span>
+            </td>
+            <td class="settings-table-col2">
+                <select id="set-touch">
+                    <option value="auto">Auto-detect</option>
+                    <option value="on">Always On</option>
+                    <option value="off">Off</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td class="settings-table-col1">
+                <span style="color: #fff;">Fullscreen:</span>
+            </td>
+            <td class="settings-table-col2">
+                <button type="button" class="settings-action" onclick="FULLSCREEN.toggle()">Toggle Fullscreen</button>
+            </td>
+        </tr>
     </table>
 
     <div class="menu-btn main-menu main-menu-gs" onclick="GLOBALS.settings.set()">< MAIN MENU</div>
