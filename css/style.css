@@ -10,14 +10,20 @@ body {
 }
 
 #game-screen {
-    border: 1px solid grey;
+    /* outline instead of border: keeps the canvas content box exactly 1024x608,
+       which the mouse -> world coordinate mapping relies on. */
+    border: 0;
+    outline: 1px solid grey;
     cursor: crosshair;
+    display: block;
+    margin: 0 auto;
 }
 
 html, body {
     width:  100%;
     height: 100%;
     margin: 0px;
+    overflow: hidden;
 }
 
 button {
@@ -311,14 +317,27 @@ button {
     transform: scale(0.7);
 }
 
+/* Full-window shell: the stage below is a fixed 1026x630 "design box" that is
+   uniformly scaled (letterboxed) to fit the browser window by scripts/stage.js. */
 #canvas-ui-wrap {
-    position: absolute;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+#stage {
+    position: relative;
     width: 1026px;
-    height: 700px;
-    top: 50%;
-    left: 50%;
-    margin-top: -350px;
-    margin-left: -513px;
+    height: 630px;
+    flex: 0 0 auto;
+    transform-origin: center center;
+    will-change: transform;
 }
 
 #tank-select {
