@@ -14,6 +14,7 @@
 </head>
 <body>
 <div id="canvas-ui-wrap">
+    <div id="stage">
     <div id="canvas-wrap">
         <canvas id="game-screen" width="1024" height="608" oncontextmenu="return false;"></canvas>
         <!--<div id="light-box-radial" class="hud"></div>-->
@@ -72,6 +73,7 @@
     
     <div id="combat-log"></div>
     <div id="editor-ui"></div>
+    </div><!-- /#stage -->
 </div>
 
 <!-- Ok, let's start unloading our Javascript payload -->
@@ -80,6 +82,7 @@
 <script type="text/javascript" src="scripts/eventemitter.js"></script>
 <script type="text/javascript" src="scripts/viewport.js"></script>
 <script type="text/javascript" src="scripts/canvas.js"></script>
+<script type="text/javascript" src="scripts/stage.js"></script>
 <script type="text/javascript" src="scripts/global.js"></script>
 <script type="text/javascript" src="scripts/tank.js"></script>
 <script type="text/javascript" src="scripts/projectile.js"></script>

@@ -47,9 +47,16 @@ var UTIL = (function () {
     */
     my.getMousePos = function (element, evt) {
         var rect = element.getBoundingClientRect();
+
+        // The stage is CSS-scaled to fit the browser window, so screen pixels
+        // (the transformed rect) must be translated back into the element's
+        // logical, untransformed pixels before they are used as world offsets.
+        var scaleX = rect.width  ? element.clientWidth  / rect.width  : 1;
+        var scaleY = rect.height ? element.clientHeight / rect.height : 1;
+
         return {
-            mX: evt.clientX - rect.left,
-            mY: (evt.clientY - rect.bottom) * (-1) // multiply by -1 since the plane is inversed vertically
+            mX: (evt.clientX - rect.left) * scaleX,
+            mY: (rect.bottom - evt.clientY) * scaleY // multiply by -1 since the plane is inversed vertically
         };
     };
     
