@@ -9,5 +9,5 @@
     <h1 class="blue-text">Multiplayer</h1>
         <div id="chatlog"></div>
         <input id="chatbox" type="text" value="" onkeydown="handleCb(event)"/><button id="chatbtn" type="button" onclick="MULT.parseOutBound()">Send</button>
-    <div class="menu-btn main-menu main-menu-gs" onclick="MULT.socket.emit('disconnect')">< MAIN MENU</div>
+    <div class="menu-btn main-menu main-menu-gs" onclick="MULT.disconnect()">< MAIN MENU</div>
 </div>

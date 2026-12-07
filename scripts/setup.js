@@ -340,9 +340,15 @@ $(document).ready(function () {
         progressBar.value = (totalLoaded / totalAssets) * 100;
     }, function (error) {
         // if we encountered an error while loading, log it
+        totalLoaded = UTIL.asset.getTotalLoaded();
         totalFailed = UTIL.asset.getTotalFailed();
         console.log(error);
-    }, function () {
+
+        // Keep the progress bar moving so a missing (uncached) asset cannot
+        // leave the player staring at a frozen "Loading Game Assets..." bar.
+        progressTextDone.innerHTML = error + '<br>(' + (totalLoaded + totalFailed) + '/' + totalAssets + ')';
+        progressBar.value = ((totalLoaded + totalFailed) / totalAssets) * 100;
+    }, function (failures) {
         // If everything has been loaded, Add statfields for all the tanks
         GLOBALS.tankSelection.blueprints = BLUEPRINT.getByType('tanks');
         for (var i = 0; i < GLOBALS.tankSelection.blueprints.length; i++) {
@@ -369,6 +375,17 @@ $(document).ready(function () {
 
         // Load pedia contents
         UTIL.gui.loadPediaContents();
+
+        // Warm the offline cache now that every game asset has been fetched.
+        // The list is only complete at this point, so this is the right moment
+        // to ask the service worker to store anything it missed.
+        if (window.PWA) {
+            PWA.cacheGameAssets();
+
+            if (failures > 0) {
+                PWA.showAssetWarning(failures);
+            }
+        }
         
         // then finally go to main menu
         progressTextDone.innerHTML = '';

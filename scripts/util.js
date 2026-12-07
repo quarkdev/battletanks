@@ -155,7 +155,15 @@ var UTIL = (function () {
             url: "/models/get_high_scores.php",  
             data: {ajax: true},  
             success: function(response) {  
-                var pr = JSON.parse(response);
+                var pr;
+                try {
+                    pr = JSON.parse(response);
+                }
+                catch (e) {
+                    my.showHighScoresError();
+                    return;
+                }
+
                 var count = 1;
                 var spinner = document.getElementById('hof-spinner');
                 var table = document.getElementById('hof-table').getElementsByTagName('tbody')[0];
@@ -172,8 +180,31 @@ var UTIL = (function () {
                     count++;
                 }
                 spinner.style.display = 'none';
+            },
+            error: function () {
+                // Offline, or the score backend/DB is unavailable.
+                my.showHighScoresError();
             }
         }); 
+    };
+
+    my.showHighScoresError = function () {
+        /* Replace the loading spinner with a message instead of spinning forever. */
+        var spinner = document.getElementById('hof-spinner');
+        var table = document.getElementById('hof-table');
+
+        if (spinner) {
+            spinner.style.display = 'none';
+        }
+
+        if (table) {
+            var tbody = table.getElementsByTagName('tbody')[0];
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="5" class="hof-empty">' +
+                    'High scores are unavailable offline or when the score server is down.' +
+                    '</td></tr>';
+            }
+        }
     };
     
     my.post = function (url, data, callbackSuccess, callbackFailed) {
@@ -1340,12 +1371,25 @@ UTIL.asset = (function() {
         loadQueue = [],
         loaded = 0,
         failed = 0,
+        failedRequired = 0,
         queued = 0;
-        
+
+    // Every URL queued for preloading, in insertion order. PWA.cacheGameAssets
+    // hands this list to the service worker so a first visit can be cached
+    // completely even if the worker was not yet controlling the page.
+    my.urls = [];
+
     my.queue = function (type, args) {
         /* Equeue asset. args: [id, url, libObj] */
         loadQueue.push([type, args]);
         queued++;
+
+        if (type === 'image' || type === 'blueprint') {
+            my.urls.push(args[1]);
+        }
+        else if (type === 'audio' || type === 'soundpool') {
+            my.urls.push(args[0]);
+        }
     };
     
     my.bulkQueueImgs = function (assets, obj) {
@@ -1371,6 +1415,7 @@ UTIL.asset = (function() {
         /* Clears the loaded, failed, and queued vars for the next loading of assets. */
         loaded = 0;
         failed = 0;
+        failedRequired = 0;
         queued = 0;
     };
     
@@ -1387,24 +1432,47 @@ UTIL.asset = (function() {
                     onSuccess(id);
                 }, function (error) {
                     failed++;
+                    failedRequired++;
                     onError(error);
                 });
                 break;
-            case 'soundpool': // [url, volume, poolmax, poolVar]
+            case 'soundpool': // [url, poolmax, poolVar]
                 args[1].init(function (soundLoc) {
                     loaded++;
                     onSuccess(soundLoc);
+                }, function (error) {
+                    // Some browsers refuse to decode every element in a large
+                    // pool (Chrome caps concurrent media loads), so a pool
+                    // failure only counts towards completion, not towards the
+                    // "missing asset" warning. The game simply has fewer copies
+                    // of that sound.
+                    failed++;
+                    onError(error);
                 });
                 break;
             case 'audio': // [url, loop, volume, musicVar]
-                var cpt = args[3].addEventListener('canplaythrough', function () {
+                var musicElement = args[3];
+                var musicDone = false;
+
+                musicElement.addEventListener('canplaythrough', function () {
+                    if (musicDone) { return; }
+                    musicDone = true;
                     loaded++;
                     onSuccess(args[0]);
                 }, false);
-                args[3].src = args[0];
-                args[3].loop = args[1];
-                args[3].volume = args[2];
-                args[3].load();
+
+                musicElement.addEventListener('error', function () {
+                    if (musicDone) { return; }
+                    musicDone = true;
+                    failed++;
+                    failedRequired++;
+                    onError('Error loading ' + args[0]);
+                }, false);
+
+                musicElement.src = args[0];
+                musicElement.loop = args[1];
+                musicElement.volume = args[2];
+                musicElement.load();
                 break;
             case 'blueprint': // url
                 BLUEPRINT.addMulti(args[0], args[1], function(url) {
@@ -1412,6 +1480,7 @@ UTIL.asset = (function() {
                     onSuccess(url);
                 }, function (error) {
                     failed++;
+                    failedRequired++;
                     onError(error);
                 });
                 break;
@@ -1423,21 +1492,28 @@ UTIL.asset = (function() {
     my.loadAll = function (onSuccess, onError, onAllLoaded) {
         /*
         *  Load all assets in queue. Callbacks are called for each successfully loaded or failed asset.
-        *  onAllLoaded is called after everything on queue has been loaded.
+        *  onAllLoaded is called after everything on queue has been loaded or has failed, and
+        *  receives the count of failures that mean a missing asset (sound-pool element
+        *  failures are excluded: browsers may drop individual elements of large pools).
         */
+        var checkAllLoaded = function () {
+            if (loaded + failed === queued) {
+                var failures = failedRequired;
+                my.clear();
+                onAllLoaded(failures);
+            }
+        };
+
         while (loadQueue.length > 0) {
             my.load(function (response) {
                 onSuccess(response);
-                // check if everything's been loaded
-                if (loaded === queued) {
-                    my.clear();
-                    
-                    onAllLoaded();
+                checkAllLoaded();
+            }, function (error) {
+                if (onError) {
+                    onError(error);
                 }
-                else {
-                    
-                }
-            }, onError);
+                checkAllLoaded();
+            });
         }
     };
     
@@ -1569,20 +1645,48 @@ function SoundPool(loc, vol, max) {
     * 
     * Initializes the sound pool for later use
     */
-    this.init = function (onSuccess) {
-        var loaded = this.loaded;
+    this.init = function (onSuccess, onError) {
+        var pending = size,
+            failed = 0,
+            settled = false;
+
+        var finish = function () {
+            if (settled || pending > 0) { return; }
+            settled = true;
+
+            if (failed > 0) {
+                if (onError) { onError('Error loading ' + soundLoc); }
+            }
+            else {
+                onSuccess(soundLoc);
+            }
+        };
+
+        if (size <= 0) {
+            onSuccess(soundLoc);
+            return;
+        }
+
         for (var i = 0; i < size; i++) {
-            var sound = new Audio(soundLoc);
-            var cpt = sound.addEventListener('canplaythrough', (function (scope) {
-                scope.loaded++;
-                if (scope.loaded === max) {
-                    onSuccess(soundLoc);
-                }
-                removeEventListener('canplaythrough', cpt, false);
-            }(this)), false);
-            sound.volume = soundVol;
-            sound.load();
-            pool[i] = sound;
+            (function () {
+                var sound = new Audio(soundLoc);
+                var done = false;
+
+                var settle = function (ok) {
+                    if (done) { return; }
+                    done = true;
+                    pending--;
+                    if (!ok) { failed++; }
+                    finish();
+                };
+
+                sound.addEventListener('canplaythrough', function () { settle(true); }, false);
+                sound.addEventListener('error', function () { settle(false); }, false);
+
+                sound.volume = soundVol;
+                sound.load();
+                pool[i] = sound;
+            }());
         }
     };
     

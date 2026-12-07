@@ -1,7 +1,9 @@
 {
+    "id": "./",
     "name": "Battle Tanks",
     "short_name": "BattleTanks",
     "description": "Top-down HTML5 tank battle game.",
+    "lang": "en",
     "start_url": "./",
     "scope": "./",
     "display": "fullscreen",
@@ -9,6 +11,8 @@
     "orientation": "landscape",
     "background_color": "#000000",
     "theme_color": "#000000",
+    "categories": ["games", "entertainment"],
+    "prefer_related_applications": false,
     "icons": [
         {
             "src": "images/icons/icon-192.png",

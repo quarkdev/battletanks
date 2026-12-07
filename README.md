@@ -53,6 +53,44 @@ Fullscreen must be triggered by a user gesture (a tap/click); it cannot be
 forced on page load. A PWA *install* prompt/`display: fullscreen` also needs
 HTTPS (or localhost); the Fullscreen API itself works without HTTPS.
 
+### Offline play (PWA)
+
+The game is installable and playable offline. `sw.js` is a service worker that:
+
+- precaches the app shell (HTML, CSS, JS, JSON blueprints, fonts, icons) while
+  installing, so the menu opens with no network at all;
+- caches sprites and sounds at runtime, and after the first complete asset load
+  hands the worker the list of everything it fetched (`scripts/pwa.js`), which
+  fills in anything requested before the worker took control;
+- serves pages network-first while online, so HTML changes appear immediately.
+
+**First run:** open the game online once and let the loading bar reach the main
+menu. That visit caches everything (roughly 35 MB in Chrome storage, mostly art
+and audio). Later launches work offline, including starting and playing a match.
+
+**Installing**
+
+- Android / Chrome / Edge desktop: **Settings > Offline Play > Install App**, or
+  the browser's own "Install app" menu entry.
+- iPhone/iPad: **Share > Add to Home Screen**. Safari does not show an install
+  prompt, so the settings row explains this instead.
+- Installation and service workers require a **secure context** (HTTPS or
+  `localhost`). The plain-HTTP LAN URL used for phone testing cannot install the
+  app or run the worker; fullscreen and the touch controls still work there.
+
+**What still needs a connection:** multiplayer (it talks to the socket.io
+server), score submission, and the Hall of Fame list. They now degrade
+gracefully instead of hanging: the lobby reports that it cannot connect and the
+Hall of Fame shows a message rather than spinning forever.
+
+**Updating:** HTML, CSS, JS and JSON changes are picked up on the next load
+(network-first navigation, stale-while-revalidate assets). Sprites and sounds
+are cache-first, so bump `CACHE_VERSION` in `sw.js` when replacing those files.
+
+**Fonts** are self-hosted from `fonts/` (Cabin Condensed under the SIL OFL,
+Droid Sans Mono under Apache 2.0; licence files are alongside them). The old
+Font Awesome CDN icon was replaced with a small CSS spinner.
+
 ### Local development server
 
 The game is plain PHP/JS/CSS, so there is no build step. PHP 8+ must be on
@@ -144,9 +182,10 @@ otherwise PHP serves the wrong folder and every URL returns 404.
 - If you change the port or move the repository, update the server command and
   the firewall rule. If PHP is upgraded to a new install folder, update the
   firewall rule's program path.
-- Features requiring a secure context (service workers/offline mode, PWA
-  installation, camera/microphone) will not work over the plain-HTTP LAN URL.
-  Fullscreen and the touch controls do work.
+- Service workers, offline play and PWA installation require a secure context
+  (HTTPS or `localhost`), so they are disabled on the plain-HTTP LAN URL. Use
+  the deployed HTTPS site, a tunnel, or `localhost` to test them. Fullscreen and
+  the touch controls do work over plain HTTP.
 
 ### LIVE DEMO
 
