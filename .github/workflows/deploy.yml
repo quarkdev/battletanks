@@ -1,0 +1,23 @@
+name: Deploy to Cloudways
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudways Git Pull
+        run: |
+          curl --fail-with-body -X POST "https://cloudways.com" \
+            -H "Authorization: Bearer ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}" \
+            -H "Accept: application/json" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "server_id": "${{ secrets.CLOUDWAYS_SERVER_ID }}",
+              "app_id": "${{ secrets.CLOUDWAYS_APP_ID }}",
+              "git_url": "git@github.com:quarkdev/battletanks.git",
+              "branch_name": "main",
+              "deploy_path": "public_html"
+            }'
