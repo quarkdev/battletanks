@@ -1,4 +1,4 @@
-name: Deploy to Cloudways
+﻿name: Deploy to Cloudways
 
 # Automatic deploys are paused: the current Cloudways access token is scoped
 # only to /git/pull, so it cannot inspect or initialise the deployment
@@ -26,6 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # deploy_path is resolved against the application docroot (public_html),
+      # so "public_html" deploys to public_html/public_html and leaves the live
+      # site on its old checkout. "." targets the docroot itself.
       - name: Trigger Cloudways Git Pull
         if: inputs.mode == 'pull'
         shell: bash
@@ -45,7 +48,7 @@ jobs:
             --data-urlencode "git_url=https://github.com/quarkdev/battletanks.git" \
             --data-urlencode "branch_name=master" \
             --data-urlencode "brach_name=master" \
-            --data-urlencode "deploy_path=public_html"
+            --data-urlencode "deploy_path=."
 
       # Cloudways only accepts an SSH remote as git_url. Sending the HTTPS clone
       # URL is rejected by the API's regex validation with HTTP 422:
@@ -64,7 +67,7 @@ jobs:
           CLOUDWAYS_GIT_URL: ${{ secrets.CLOUDWAYS_GIT_URL || 'git@github.com:quarkdev/battletanks.git' }}
         run: |
           set -euo pipefail
-          echo "Cloning ${CLOUDWAYS_GIT_URL} (branch master) into public_html..."
+          echo "Cloning ${CLOUDWAYS_GIT_URL} (branch master) into the app docroot..."
           if ! curl --fail-with-body --silent --show-error \
             --max-time 120 \
             --request POST "https://api.cloudways.com/api/v1/git/clone" \
@@ -75,7 +78,7 @@ jobs:
             --data-urlencode "git_url=${CLOUDWAYS_GIT_URL}" \
             --data-urlencode "branch_name=master" \
             --data-urlencode "brach_name=master" \
-            --data-urlencode "deploy_path=public_html"; then
+            --data-urlencode "deploy_path=."; then
             echo "::error::Cloudways git clone failed. git_url must be the SSH remote and the Cloudways app's public SSH key must already be a deploy key on this repository."
             exit 1
           fi
