@@ -12,16 +12,14 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/icons/icon-180.png">
-<link href='http://fonts.googleapis.com/css?family=Cabin+Condensed' rel='stylesheet' type='text/css'>
-<link href='http://fonts.googleapis.com/css?family=Droid+Sans+Mono' rel='stylesheet' type='text/css'>
-<link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css">
+<!-- Fonts are self-hosted: no CDN, available offline. -->
+<link rel="stylesheet" type="text/css" href="css/fonts.css">
 <link rel="stylesheet" type="text/css" href="css/style.css">
 <link rel="stylesheet" type="text/css" href="css/touch.css">
 <link rel="stylesheet" type="text/css" href="css/editor.css">
 <link rel="stylesheet" type="text/css" href="css/chat.css">
 <script src="scripts/jquery-2.1.0.min.js"></script>
 <script src="scripts/jquery-ui-1.10.4.custom.min.js"></script>
-<script src="https://cdn.socket.io/socket.io-1.3.4.js"></script>
 </head>
 <body>
 <div id="canvas-ui-wrap">
@@ -119,6 +117,8 @@
 
 <div id="fs-toast" class="fs-toast" role="status" aria-live="polite"></div>
 
+<div id="app-notice" class="app-notice" role="status" aria-live="polite" hidden></div>
+
 <!-- Ok, let's start unloading our Javascript payload -->
 <script type="text/javascript" src="scripts/init.js"></script>
 <script type="text/javascript" src="scripts/util.js"></script>
@@ -142,5 +142,6 @@
 <script type="text/javascript" src="scripts/listener.js"></script>
 <script type="text/javascript" src="scripts/multiplayer.js"></script>
 <script type="text/javascript" src="scripts/main.js"></script>
+<script type="text/javascript" src="scripts/pwa.js"></script>
 </body>
 </html>

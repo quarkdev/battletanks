@@ -1,0 +1,30 @@
+/* Self-hosted webfonts.
+ *
+ * These used to be fetched from fonts.googleapis.com, which made the game
+ * depend on an internet connection and leaked a request to a third party.
+ * Files live in /fonts; licences are alongside them.
+ */
+
+@font-face {
+    font-family: 'Cabin Condensed';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/cabin-condensed-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Cabin Condensed';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/cabin-condensed-latin-700.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Droid Sans Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/droid-sans-mono-latin-400.woff2') format('woff2');
+}

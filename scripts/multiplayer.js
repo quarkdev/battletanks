@@ -1,7 +1,39 @@
 var MULT = (function () {
     var m = {};
-    
+
+    // socket.io used to be a blocking <script> in index.php, which meant an
+    // offline start had to wait for the CDN request to fail. Load it only when
+    // the player actually opens the multiplayer screen.
+    var SOCKET_IO_URL = 'https://cdn.socket.io/socket.io-1.3.4.js';
+    var socketIoState = 0; // 0 idle, 1 loading, 2 ready, 3 failed
+
     m.connect = function () {
+        if (typeof io === 'function') {
+            m.connectSocket();
+            return;
+        }
+
+        if (socketIoState === 1) {
+            return;
+        }
+
+        socketIoState = 1;
+
+        var script = document.createElement('script');
+        script.src = SOCKET_IO_URL;
+        script.async = true;
+        script.onload = function () {
+            socketIoState = 2;
+            m.connectSocket();
+        };
+        script.onerror = function () {
+            socketIoState = 3;
+            log('<span class="ch-red">Multiplayer needs an internet connection (socket.io could not load).</span>');
+        };
+        document.head.appendChild(script);
+    };
+
+    m.connectSocket = function () {
         m.socket = io('http://localhost:8082');
 
         m.socket.on('connect', function () {
@@ -39,10 +71,17 @@ var MULT = (function () {
     };
     
     m.disconnect = function () {
-        m.socket.emit('disconnect');
+        if (m.socket) {
+            m.socket.emit('disconnect');
+        }
     };
     
     m.parseOutBound = function () {
+        if (!m.socket) {
+            log('<span class="ch-red">Not connected to the multiplayer server.</span>');
+            return;
+        }
+
         var cbox = document.getElementById('chatbox');
         var msg = cbox.value;
         
