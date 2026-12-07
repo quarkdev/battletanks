@@ -99,6 +99,23 @@ jobs:
           set -euo pipefail
           sleep 15
 
+          echo "--- Cloudways generate git key ---"
+          curl --silent --show-error --max-time 60 \
+            --request POST \
+            --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
+            --header "Accept: application/json" \
+            --data-urlencode "server_id=${CLOUDWAYS_SERVER_ID}" \
+            --data-urlencode "app_id=${CLOUDWAYS_APP_ID}" \
+            "https://api.cloudways.com/api/v1/git/generateKey"
+          echo
+
+          echo "--- Cloudways applications ---"
+          curl --silent --show-error --max-time 60 \
+            --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
+            --header "Accept: application/json" \
+            "https://api.cloudways.com/api/v1/apps"
+          echo
+
           echo "--- Cloudways git key ---"
           curl --silent --show-error --max-time 60 \
             --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
