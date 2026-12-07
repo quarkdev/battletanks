@@ -14,16 +14,65 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Cloudways Git Pull
+        id: pull
         shell: bash
+        env:
+          CLOUDWAYS_ACCESS_TOKEN: ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}
+          CLOUDWAYS_SERVER_ID: ${{ secrets.CLOUDWAYS_SERVER_ID }}
+          CLOUDWAYS_APP_ID: ${{ secrets.CLOUDWAYS_APP_ID }}
         run: |
           set -euo pipefail
-          curl --fail-with-body --silent --show-error \
+          response=$(curl --fail-with-body --silent --show-error \
             --max-time 120 \
             --request POST "https://api.cloudways.com/api/v1/git/pull" \
-            --header "Authorization: Bearer ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}" \
+            --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
             --header "Accept: application/json" \
-            --data-urlencode "server_id=${{ secrets.CLOUDWAYS_SERVER_ID }}" \
-            --data-urlencode "app_id=${{ secrets.CLOUDWAYS_APP_ID }}" \
-            --data-urlencode "git_url=git@github.com:quarkdev/battletanks.git" \
+            --data-urlencode "server_id=${CLOUDWAYS_SERVER_ID}" \
+            --data-urlencode "app_id=${CLOUDWAYS_APP_ID}" \
+            --data-urlencode "git_url=https://github.com/quarkdev/battletanks.git" \
             --data-urlencode "branch_name=master" \
-            --data-urlencode "deploy_path=public_html"
+            --data-urlencode "deploy_path=public_html")
+          echo "${response}"
+          operation_id=$(printf '%s' "${response}" | jq -r '.operation_id // empty')
+          if [ -z "${operation_id}" ]; then
+            echo "Cloudways did not return an operation_id" >&2
+            exit 1
+          fi
+          echo "operation_id=${operation_id}" >> "${GITHUB_OUTPUT}"
+
+      - name: Wait for Cloudways operation
+        if: steps.pull.outputs.operation_id != ''
+        shell: bash
+        env:
+          CLOUDWAYS_ACCESS_TOKEN: ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}
+          OPERATION_ID: ${{ steps.pull.outputs.operation_id }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            response=$(curl --fail-with-body --silent --show-error \
+              --max-time 60 \
+              --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
+              --header "Accept: application/json" \
+              "https://api.cloudways.com/api/v1/operation/${OPERATION_ID}")
+            echo "${response}"
+            completed=$(printf '%s' "${response}" | jq -r '.operation.is_completed // empty')
+            status=$(printf '%s' "${response}" | jq -r '.operation.status // "unknown"')
+            message=$(printf '%s' "${response}" | jq -r '.operation.message // ""')
+
+            case "${completed}" in
+              1|true)
+                echo "Cloudways operation finished: status=${status}"
+                echo "message=${message}"
+                if printf '%s' "${status}" | grep -Eiq 'fail|error'; then
+                  echo "Cloudways reported a failed operation." >&2
+                  exit 1
+                fi
+                exit 0
+                ;;
+            esac
+
+            echo "Cloudways operation status=${status} (attempt ${attempt}/60); waiting..."
+            sleep 10
+          done
+          echo "Timed out waiting for Cloudways operation ${OPERATION_ID}." >&2
+          exit 1
