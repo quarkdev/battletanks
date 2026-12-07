@@ -42,6 +42,7 @@ jobs:
 
       - name: Wait for Cloudways operation
         if: steps.pull.outputs.operation_id != ''
+        continue-on-error: true
         shell: bash
         env:
           CLOUDWAYS_ACCESS_TOKEN: ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}
@@ -49,12 +50,21 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in $(seq 1 60); do
-            response=$(curl --fail-with-body --silent --show-error \
+            http_code=$(curl --silent --show-error \
               --max-time 60 \
+              --output /tmp/cloudways-operation.json \
+              --write-out '%{http_code}' \
               --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
               --header "Accept: application/json" \
               "https://api.cloudways.com/api/v1/operation/${OPERATION_ID}")
-            echo "${response}"
+            response=$(cat /tmp/cloudways-operation.json)
+            echo "HTTP ${http_code} ${response}"
+
+            if [ "${http_code}" != "200" ]; then
+              echo "Could not read Cloudways operation status (HTTP ${http_code})." >&2
+              exit 1
+            fi
+
             completed=$(printf '%s' "${response}" | jq -r '.operation.is_completed // empty')
             status=$(printf '%s' "${response}" | jq -r '.operation.status // "unknown"')
             message=$(printf '%s' "${response}" | jq -r '.operation.message // ""')
@@ -76,3 +86,28 @@ jobs:
           done
           echo "Timed out waiting for Cloudways operation ${OPERATION_ID}." >&2
           exit 1
+
+      - name: Show Cloudways deployment history
+        if: always()
+        shell: bash
+        env:
+          CLOUDWAYS_ACCESS_TOKEN: ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}
+          CLOUDWAYS_SERVER_ID: ${{ secrets.CLOUDWAYS_SERVER_ID }}
+          CLOUDWAYS_APP_ID: ${{ secrets.CLOUDWAYS_APP_ID }}
+        run: |
+          set -euo pipefail
+          sleep 15
+
+          echo "--- Cloudways git key ---"
+          curl --silent --show-error --max-time 60 \
+            --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
+            --header "Accept: application/json" \
+            "https://api.cloudways.com/api/v1/git/key?server_id=${CLOUDWAYS_SERVER_ID}&app_id=${CLOUDWAYS_APP_ID}"
+          echo
+
+          echo "--- Cloudways deployment history ---"
+          curl --silent --show-error --max-time 60 \
+            --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
+            --header "Accept: application/json" \
+            "https://api.cloudways.com/api/v1/git/history?server_id=${CLOUDWAYS_SERVER_ID}&app_id=${CLOUDWAYS_APP_ID}"
+          echo
