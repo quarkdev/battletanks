@@ -2,22 +2,28 @@ name: Deploy to Cloudways
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
+  workflow_dispatch:
+
+concurrency:
+  group: cloudways-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Cloudways Git Pull
+        shell: bash
         run: |
-          curl --fail-with-body -X POST "https://cloudways.com" \
-            -H "Authorization: Bearer ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}" \
-            -H "Accept: application/json" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "server_id": "${{ secrets.CLOUDWAYS_SERVER_ID }}",
-              "app_id": "${{ secrets.CLOUDWAYS_APP_ID }}",
-              "git_url": "git@github.com:quarkdev/battletanks.git",
-              "branch_name": "main",
-              "deploy_path": "public_html"
-            }'
+          set -euo pipefail
+          curl --fail-with-body --silent --show-error \
+            --max-time 120 \
+            --request POST "https://api.cloudways.com/api/v1/git/pull" \
+            --header "Authorization: Bearer ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}" \
+            --header "Accept: application/json" \
+            --data-urlencode "server_id=${{ secrets.CLOUDWAYS_SERVER_ID }}" \
+            --data-urlencode "app_id=${{ secrets.CLOUDWAYS_APP_ID }}" \
+            --data-urlencode "git_url=git@github.com:quarkdev/battletanks.git" \
+            --data-urlencode "branch_name=master" \
+            --data-urlencode "deploy_path=public_html"
