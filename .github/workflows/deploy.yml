@@ -1,8 +1,11 @@
 name: Deploy to Cloudways
 
+# Automatic deploys are paused: the current Cloudways access token is scoped
+# only to /git/pull and returns insufficient_scope for /git/key, /git/history
+# and /git/clone, so the workflow cannot inspect or initialise the deployment.
+# Re-add `push: branches: [ master ]` after replacing CLOUDWAYS_ACCESS_TOKEN
+# with a Full Access token (or adding the Cloudways Git key as a deploy key).
 on:
-  push:
-    branches: [ master ]
   workflow_dispatch:
     inputs:
       mode:
@@ -20,9 +23,10 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Trigger Cloudways Git Pull
-        if: github.event_name == 'push' || inputs.mode == 'pull'
+        if: inputs.mode == 'pull'
         shell: bash
         env:
           CLOUDWAYS_ACCESS_TOKEN: ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}
@@ -43,7 +47,7 @@ jobs:
             --data-urlencode "deploy_path=public_html"
 
       - name: Trigger Cloudways Git Clone
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'clone'
+        if: inputs.mode == 'clone'
         shell: bash
         env:
           CLOUDWAYS_ACCESS_TOKEN: ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}
