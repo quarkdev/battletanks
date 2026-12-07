@@ -4,6 +4,14 @@ on:
   push:
     branches: [ master ]
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Deploy action
+        type: choice
+        default: pull
+        options:
+          - pull
+          - clone
 
 concurrency:
   group: cloudways-deploy
@@ -14,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Cloudways Git Pull
-        id: pull
+        if: github.event_name == 'push' || inputs.mode == 'pull'
         shell: bash
         env:
           CLOUDWAYS_ACCESS_TOKEN: ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}
@@ -22,7 +30,7 @@ jobs:
           CLOUDWAYS_APP_ID: ${{ secrets.CLOUDWAYS_APP_ID }}
         run: |
           set -euo pipefail
-          response=$(curl --fail-with-body --silent --show-error \
+          curl --fail-with-body --silent --show-error \
             --max-time 120 \
             --request POST "https://api.cloudways.com/api/v1/git/pull" \
             --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
@@ -32,64 +40,10 @@ jobs:
             --data-urlencode "git_url=https://github.com/quarkdev/battletanks.git" \
             --data-urlencode "branch_name=master" \
             --data-urlencode "brach_name=master" \
-            --data-urlencode "deploy_path=public_html")
-          echo "${response}"
-          operation_id=$(printf '%s' "${response}" | jq -r '.operation_id // empty')
-          if [ -z "${operation_id}" ]; then
-            echo "Cloudways did not return an operation_id" >&2
-            exit 1
-          fi
-          echo "operation_id=${operation_id}" >> "${GITHUB_OUTPUT}"
+            --data-urlencode "deploy_path=public_html"
 
-      - name: Wait for Cloudways operation
-        if: steps.pull.outputs.operation_id != ''
-        continue-on-error: true
-        shell: bash
-        env:
-          CLOUDWAYS_ACCESS_TOKEN: ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}
-          OPERATION_ID: ${{ steps.pull.outputs.operation_id }}
-        run: |
-          set -euo pipefail
-          for attempt in $(seq 1 60); do
-            http_code=$(curl --silent --show-error \
-              --max-time 60 \
-              --output /tmp/cloudways-operation.json \
-              --write-out '%{http_code}' \
-              --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
-              --header "Accept: application/json" \
-              "https://api.cloudways.com/api/v1/operation/${OPERATION_ID}")
-            response=$(cat /tmp/cloudways-operation.json)
-            echo "HTTP ${http_code} ${response}"
-
-            if [ "${http_code}" != "200" ]; then
-              echo "Could not read Cloudways operation status (HTTP ${http_code})." >&2
-              exit 1
-            fi
-
-            completed=$(printf '%s' "${response}" | jq -r '.operation.is_completed // empty')
-            status=$(printf '%s' "${response}" | jq -r '.operation.status // "unknown"')
-            message=$(printf '%s' "${response}" | jq -r '.operation.message // ""')
-
-            case "${completed}" in
-              1|true)
-                echo "Cloudways operation finished: status=${status}"
-                echo "message=${message}"
-                if printf '%s' "${status}" | grep -Eiq 'fail|error'; then
-                  echo "Cloudways reported a failed operation." >&2
-                  exit 1
-                fi
-                exit 0
-                ;;
-            esac
-
-            echo "Cloudways operation status=${status} (attempt ${attempt}/60); waiting..."
-            sleep 10
-          done
-          echo "Timed out waiting for Cloudways operation ${OPERATION_ID}." >&2
-          exit 1
-
-      - name: Show Cloudways deployment history
-        if: always()
+      - name: Trigger Cloudways Git Clone
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'clone'
         shell: bash
         env:
           CLOUDWAYS_ACCESS_TOKEN: ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}
@@ -97,35 +51,46 @@ jobs:
           CLOUDWAYS_APP_ID: ${{ secrets.CLOUDWAYS_APP_ID }}
         run: |
           set -euo pipefail
-          sleep 15
-
-          echo "--- Cloudways generate git key ---"
-          curl --silent --show-error --max-time 60 \
-            --request POST \
+          curl --fail-with-body --silent --show-error \
+            --max-time 120 \
+            --request POST "https://api.cloudways.com/api/v1/git/clone" \
             --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
             --header "Accept: application/json" \
             --data-urlencode "server_id=${CLOUDWAYS_SERVER_ID}" \
             --data-urlencode "app_id=${CLOUDWAYS_APP_ID}" \
-            "https://api.cloudways.com/api/v1/git/generateKey"
-          echo
+            --data-urlencode "git_url=https://github.com/quarkdev/battletanks.git" \
+            --data-urlencode "branch_name=master" \
+            --data-urlencode "brach_name=master" \
+            --data-urlencode "deploy_path=public_html"
 
-          echo "--- Cloudways applications ---"
-          curl --silent --show-error --max-time 60 \
-            --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
-            --header "Accept: application/json" \
-            "https://api.cloudways.com/api/v1/apps"
-          echo
+      - name: Verify live deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            cache_bust=$(date +%s)
+            index_html=$(curl --fail-with-body --silent --show-error \
+              --max-time 30 \
+              "https://battletanks.keela.dev/?cb=${cache_bust}" || true)
+            ui_css_code=$(curl --silent --show-error \
+              --max-time 30 \
+              --output /dev/null \
+              --write-out '%{http_code}' \
+              "https://battletanks.keela.dev/css/ui.css?cb=${cache_bust}" || true)
 
-          echo "--- Cloudways git key ---"
-          curl --silent --show-error --max-time 60 \
-            --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
-            --header "Accept: application/json" \
-            "https://api.cloudways.com/api/v1/git/key?server_id=${CLOUDWAYS_SERVER_ID}&app_id=${CLOUDWAYS_APP_ID}"
-          echo
+            if printf '%s' "${index_html}" | grep -q 'id="ui-root"' && [ "${ui_css_code}" = "200" ]; then
+              echo "Deployment verified: live site is serving the new UI."
+              exit 0
+            fi
 
-          echo "--- Cloudways deployment history ---"
-          curl --silent --show-error --max-time 60 \
-            --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
-            --header "Accept: application/json" \
-            "https://api.cloudways.com/api/v1/git/history?server_id=${CLOUDWAYS_SERVER_ID}&app_id=${CLOUDWAYS_APP_ID}"
-          echo
+            if printf '%s' "${index_html}" | grep -q 'id="ui-root"'; then
+              has_ui_root=yes
+            else
+              has_ui_root=no
+            fi
+
+            echo "Attempt ${attempt}/60: ui-root=${has_ui_root} css=${ui_css_code}; waiting..."
+            sleep 10
+          done
+          echo "Live site did not serve the new UI within 10 minutes." >&2
+          exit 1
