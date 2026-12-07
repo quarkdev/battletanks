@@ -4,17 +4,17 @@
         $('#update-wave-spawns-container').html(list.children('.w-spawns').html());
         $('#update-wave-delay').val(list.children('.w-wait-time').html());
     }
-    
+
     function addWave() {
         if ($('#wave-spawns-container').html() != '') {
             var waveStr = '<li class="w-row"><span class="w-strength" onclick="MAP.calcWaveStrength(this.parentNode)">Calculate Strength</span><span class="w-desc">' + $('#wave-description').val() + '</span><span class="w-spawns">' + $('#wave-spawns-container').html() + '</span><span class="w-wait-time">' + $('#wave-delay').val() + '</span><span> seconds</span> <span class="span-btn" onclick="copyToUpdateBox($(this).parent()); $(\'#wave-update-item-index\').val($(this).parent().index()); $(\'#dialog-update-wave\').show()">EDIT</span> <span class="span-btn" onclick="$(this).parent().remove()">X</span</li>';
-        
+
             $('#wave-list').append(waveStr);
         }
-        
+
         $('#dialog-add-wave').hide();
     }
-    
+
     function calcStrengths() {
         var ws = document.getElementsByClassName('w-strength');
         for (var i = 0; i < ws.length; i++) {
@@ -32,18 +32,32 @@
     }
 </script>
 
-<div id="dialog-add-wave" class="overlay">
-    <div id="add-wave-box">
-        <h2>Add Wave</h2>
-        <textarea id="wave-description" placeholder="Description"></textarea>
-        <hr>
-        <span>Spawns</span><br>
-        <div id="wave-spawns-container"></div>
-        <hr>
-        <span>Wait Time: </span><input id="wave-delay" type="number" value="12" min="0" max="60" />
-        <hr>
-        <button onclick="populateSpawnOpts(); populateSpawnBuffs(); $('#dialog-add-spawn').show();">Add Spawn</button>
-        <button onclick="addWave()">Done</button>
-        <button onclick="$('#dialog-add-wave').hide()">Cancel</button>
+<div id="dialog-add-wave" class="overlay app-screen" role="dialog" aria-modal="true" aria-labelledby="add-wave-title">
+    <div class="screen screen--center">
+        <div id="add-wave-box" class="dialog panel">
+            <p class="eyebrow">Wave editor</p>
+            <h2 class="dialog-title" id="add-wave-title">Add wave</h2>
+
+            <div class="field">
+                <label for="wave-description">Description</label>
+                <textarea id="wave-description" class="input" placeholder="Description"></textarea>
+            </div>
+
+            <div class="field">
+                <span>Spawns</span>
+                <div id="wave-spawns-container"></div>
+            </div>
+
+            <div class="field">
+                <label for="wave-delay">Wait time (seconds)</label>
+                <input id="wave-delay" class="input" type="number" value="12" min="0" max="60">
+            </div>
+
+            <div class="dialog-actions">
+                <button type="button" class="btn btn-ghost" onclick="populateSpawnOpts(); populateSpawnBuffs(); $('#dialog-add-spawn').show();">Add spawn</button>
+                <button type="button" class="btn btn-ghost" onclick="$('#dialog-add-wave').hide()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="addWave()">Done</button>
+            </div>
+        </div>
     </div>
 </div>

@@ -147,6 +147,9 @@ var UTIL = (function () {
     
     my.skipWaveCountDown = function () {
         cd_skip = true;
+
+        var skip = document.getElementById('wave-skip');
+        if (skip) { skip.classList.remove('is-visible'); }
     };
     
     my.getHighScores = function () {
@@ -167,19 +170,36 @@ var UTIL = (function () {
                 var count = 1;
                 var spinner = document.getElementById('hof-spinner');
                 var table = document.getElementById('hof-table').getElementsByTagName('tbody')[0];
-                
-                spinner.style.display = 'inline';
+                var labels = ['Rank', 'Player', 'Map', 'Wave', 'Score'];
+
+                if (spinner) { spinner.style.display = 'inline'; }
                 table.innerHTML = '';
+
+                if (!Array.isArray(pr) || pr.length === 0) {
+                    table.innerHTML = '<tr><td colspan="5" class="hof-empty">No scores yet. Be the first commander on the board.</td></tr>';
+                    if (spinner) { spinner.style.display = 'none'; }
+                    return;
+                }
+
                 for (var i = 0; i < pr.length; i++) {
                     var row = document.createElement('tr');
-                    row.class = 'hof-row';
-                    row.style.display = 'none';
-                    row.innerHTML = '<td>'+count+'</td><td>'+pr[i].player+'</td><td>'+pr[i].map+'</td><td>'+pr[i].wave+'</td><td>'+pr[i].score+'</td>';
+                    row.className = 'hof-row';
+                    var values = [count, pr[i].player, pr[i].map, pr[i].wave, pr[i].score];
+
+                    for (var c = 0; c < values.length; c++) {
+                        var cell = document.createElement('td');
+                        cell.setAttribute('data-label', labels[c]);
+                        // textContent keeps player-supplied names out of the DOM.
+                        cell.textContent = values[c] === null || values[c] === undefined ? '' : String(values[c]);
+                        row.appendChild(cell);
+                    }
+
                     table.appendChild(row);
                     $(row).hide().delay(400).fadeIn();
                     count++;
                 }
-                spinner.style.display = 'none';
+
+                if (spinner) { spinner.style.display = 'none'; }
             },
             error: function () {
                 // Offline, or the score backend/DB is unavailable.
@@ -471,13 +491,13 @@ var UTIL = (function () {
                         $('#ss-notif').html('Score submitted successfully!');
                     }
                     else {
-                        $('#ss-notif').css('color', 'red');
-                        $('#ss-notif').html('Score submission failed! <span class="uoh" onclick="UTIL.submitScore()">Retry Submission</span>');
+                        $('#ss-notif').css('color', '#ff8f8f');
+                        $('#ss-notif').html('Score submission failed. <button type="button" class="btn btn-ghost btn-small" onclick="UTIL.submitScore()">Retry</button>');
                     }
                 },
                 error: function () {
-                    $('#ss-notif').css('color', 'red');
-                    $('#ss-notif').html('Score submission failed! <span class="uoh" onclick="UTIL.submitScore()">Retry Submission</span>');
+                    $('#ss-notif').css('color', '#ff8f8f');
+                    $('#ss-notif').html('Score submission failed. <button type="button" class="btn btn-ghost btn-small" onclick="UTIL.submitScore()">Retry</button>');
                 }
             });
         }
@@ -1189,9 +1209,127 @@ UTIL.gui = (function () {
         }
         
         map.current = maps[map.index];
-        
+
         map_name.innerHTML = map.current.name;
         map_desc.innerHTML = map.current.desc;
+
+        var indexEl = document.getElementById('map-index');
+        if (indexEl) { indexEl.textContent = (map.index + 1) + ' / ' + maps.length; }
+
+        var wavesEl = document.getElementById('ms-waves');
+        if (wavesEl) {
+            var waveCount = map.current.waves ? map.current.waves.length : 0;
+            wavesEl.textContent = waveCount + (waveCount === 1 ? ' wave' : ' waves');
+        }
+
+        var dropsEl = document.getElementById('ms-drops');
+        if (dropsEl) {
+            var dropRate = parseInt(map.current.dropRate, 10);
+            dropsEl.textContent = isNaN(dropRate) ? 'Standard drops' : 'Drop rate ' + dropRate + '%';
+        }
+
+        my.drawMapPreview();
+    };
+
+    /*
+    * Public Method: drawMapPreview
+    *
+    * Draws a stylised top-down preview of the selected map into #ms-preview:
+    * destructibles as terrain marks and starting points as spawn rings. Maps
+    * have no thumbnail images, so the preview is generated from map data.
+    */
+    my.drawMapPreview = function () {
+        var cv = document.getElementById('ms-preview');
+        if (!cv || !cv.getContext) { return; }
+
+        var ctx = cv.getContext('2d');
+        var W = cv.width;
+        var H = cv.height;
+        var worldW = (typeof WORLD_WIDTH !== 'undefined' && WORLD_WIDTH) ? WORLD_WIDTH : 1824;
+        var worldH = (typeof WORLD_HEIGHT !== 'undefined' && WORLD_HEIGHT) ? WORLD_HEIGHT : 1824;
+        var sx = W / worldW;
+        var sy = H / worldH;
+
+        ctx.clearRect(0, 0, W, H);
+
+        var bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#0a1220');
+        bg.addColorStop(1, '#060a11');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Grid: a hint of terrain scale without competing with the marks.
+        ctx.strokeStyle = 'rgba(76, 161, 255, 0.10)';
+        ctx.lineWidth = 1;
+        var step = 228;
+        for (var gx = step; gx < worldW; gx += step) {
+            ctx.beginPath();
+            ctx.moveTo(gx * sx, 0);
+            ctx.lineTo(gx * sx, H);
+            ctx.stroke();
+        }
+        for (var gy = step; gy < worldH; gy += step) {
+            ctx.beginPath();
+            ctx.moveTo(0, gy * sy);
+            ctx.lineTo(W, gy * sy);
+            ctx.stroke();
+        }
+
+        var colors = {
+            tree: '#4f9d5d',
+            sea: '#3f7fd9',
+            brick_explosive: '#c96a3f',
+            concrete: '#9aa4b2',
+            riveted_iron: '#8a94a6',
+            wall_rubber: '#6a7280',
+            heavy_rubber: '#58606c'
+        };
+
+        var map = GLOBALS.map.current;
+        var destructibles = map && map.destructibles ? map.destructibles : [];
+
+        for (var i = 0; i < destructibles.length; i++) {
+            // Blueprint maps store ["name", x, y, size]; imported maps store a
+            // space-separated string. Support both.
+            var parts = Array.isArray(destructibles[i]) ?
+                destructibles[i] :
+                String(destructibles[i]).trim().split(/\s+/);
+
+            var name = parts[0];
+            var x = parseFloat(parts[1]);
+            var y = parseFloat(parts[2]);
+            var size = parseFloat(parts[3]) || 32;
+
+            if (!isFinite(x) || !isFinite(y)) { continue; }
+
+            var w = Math.max(2.5, size * sx);
+            var h = Math.max(2.5, size * sy);
+
+            ctx.fillStyle = colors[name] || '#8a94a6';
+            ctx.fillRect(x * sx - w / 2, y * sy - h / 2, w, h);
+        }
+
+        // Starting points (blue spawn rings).
+        var starts = map && map.startingPoints ? map.startingPoints : [];
+        for (var s = 0; s < starts.length; s++) {
+            var point = starts[s];
+            var cfg = point && point.config ? point.config : null;
+            var px = cfg ? parseFloat(cfg.oX) : parseFloat(point && point.oX);
+            var py = cfg ? parseFloat(cfg.oY) : parseFloat(point && point.oY);
+            if (!isFinite(px) || !isFinite(py)) { continue; }
+
+            ctx.beginPath();
+            ctx.arc(px * sx, py * sy, Math.max(3, 7 * sx), 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(76, 161, 255, 0.22)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(120, 190, 255, 0.65)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, W - 2, H - 2);
     };
     
     my.updateTankStats = function (dir) {
@@ -1206,7 +1344,8 @@ UTIL.gui = (function () {
         */
         
         var ts = GLOBALS.tankSelection;
-        
+        var attempts = 0;
+
         do {
             if (dir === 'next') {
                 ts.selectedIndex = ts.selectedIndex !== ts.blueprints.length-1 ? ts.selectedIndex + 1 : 0;
@@ -1222,7 +1361,9 @@ UTIL.gui = (function () {
                     ts.selectedIndex = ts.selectedIndex !== 0 ? ts.selectedIndex - 1 : ts.blueprints.length-1;
                 }
             }
-        } while (ts.blueprints[ts.selectedIndex].locked === 1);
+
+            attempts++;
+        } while (ts.blueprints[ts.selectedIndex].locked === 1 && attempts <= ts.blueprints.length);
        
         var si = ts.selectedIndex;
         var bps = ts.blueprints;
@@ -1249,22 +1390,42 @@ UTIL.gui = (function () {
             [bp.critMultiplier, 20]
         ];
        
-        var bar_cap = 512; // the ui bar max width
-        
-        // update tank stats shown
-        var _c = 10;
+        // Bars are percentages so the stat table can reflow on any screen
+        // width without JavaScript knowing the rendered track width.
         var tdata = document.getElementsByClassName('ts-bar');
+        var values = document.getElementsByClassName('stat-value');
+
         for (var i = 0; i < tank_stats.length; i++) {
-            _c += 10;
-            tdata[i].style.backgroundColor = 'rgb(255,255,'+_c+')';
-            tdata[i].style.width = Math.min((tank_stats[i][0] / tank_stats[i][1]), 1) * bar_cap + 'px'; // (value / optimum) * max_bar_width
+            var ratio = tank_stats[i][0] / tank_stats[i][1];
+            ratio = Math.max(0, Math.min(isFinite(ratio) ? ratio : 0, 1));
+
+            var pct = Math.round(ratio * 100);
+            tdata[i].style.width = pct + '%';
+            $(tdata[i]).attr('aria-valuenow', pct);
+
+            if (values[i]) {
+                values[i].textContent = UTIL.gui.formatStatValue(tank_stats[i][0]);
+            }
         }
-        
-        $('#tank-name').html(name);
-        $('#tank-type').html(type);
-        
+
+        var indexEl = document.getElementById('tank-index');
+        if (indexEl) { indexEl.textContent = (si + 1) + ' / ' + bps.length; }
+
+        $('#tank-name').text(name);
+        $('#tank-type').text(type);
+
         $('#tank-chassis-img').css('backgroundImage', 'url(' + chassis_img_url + ')');
         $('#tank-turret-img').css('backgroundImage', 'url(' + turret_img_url + ')');
+    };
+
+    my.formatStatValue = function (value) {
+        /* Compact display for raw blueprint stats (health, damage, speeds). */
+        var n = parseFloat(value);
+        if (!isFinite(n)) { return '0'; }
+        if (n >= 10000) { return Math.round(n / 1000) + 'k'; }
+        if (n >= 1000) { return (n / 1000).toFixed(1).replace('.0', '') + 'k'; }
+        if (n >= 100) { return String(Math.round(n)); }
+        return String(Math.round(n * 10) / 10);
     };
     
     my.makeSelectOpts = function (arrayOfObjects, prop) {
@@ -1317,48 +1478,108 @@ UTIL.gui = (function () {
     
     my.loadPediaContents = function () {
         /* Load gamepedia contents into pedia divs. */
-        
+
         if (GLOBALS.flags.gamepediaLoaded) { return; }
 
         UTIL.get('json/gamepedia.json', function (response) {
             var pc = $('#pedia-content');
             var pt = $('#pedia-tabs');
             var gp = JSON.parse(response);
-            var ins = '';
-            var tab = null;
+            var labels = { tanks: 'Tanks', powerups: 'Power-ups', upgrades: 'Upgrades' };
+            var order = ['tanks', 'powerups', 'upgrades'];
+            var keys = [];
+            var i, key, entry;
 
-            for (var key in gp) {
-                pt.append('<div class="pc-tabs" style="display: inline-block; width: 52px; height: 52px; background: url(images/ui/' + key + '-tab.png) center center no-repeat; cursor: pointer; margin-left: 10px;" onclick="$(\'.pc-cat\').hide(); $(\'#pc-tc-' + key + '\').fadeIn(200); $(\'.pc-tabs\').css(\'background-color\', \'transparent\'); $(this).css(\'background-color\',\'#0058b3\'); $(\'#cd-item-video\').get(0).pause();"></div>');
-                ins = '<div id="pc-tc-' + key + '" class="pc-cat">';
-                for (var i = 0; i < gp[key].length; i++) {
-                    tab = gp[key];
-                    ins += '<div class="pc-item" data-name="' + tab[i].name + '" data-description="' + tab[i].description + '" data-image-url="' + tab[i].image + '" data-video-url="' + tab[i].video + '">' + tab[i].name + '</div>';
-                }
-                ins += '</div>';
-                pc.append(ins);
+            for (i = 0; i < order.length; i++) {
+                if (gp.hasOwnProperty(order[i])) { keys.push(order[i]); }
             }
-            
-            $('.pc-item').click(function () {
+            for (key in gp) {
+                if (gp.hasOwnProperty(key) && keys.indexOf(key) === -1) { keys.push(key); }
+            }
+
+            for (i = 0; i < keys.length; i++) {
+                key = keys[i];
+
+                var tabBtn = $('<button type="button" class="pc-tab"></button>').attr('data-cat', key);
+                tabBtn.append($('<img alt="">').attr('src', 'images/ui/' + key + '-tab.png'));
+                tabBtn.append($('<span></span>').text(labels[key] || UTIL.toTitleCase(key)));
+                pt.append(tabBtn);
+
+                var cat = $('<div class="pc-cat"></div>').attr('id', 'pc-tc-' + key);
+                for (var n = 0; n < gp[key].length; n++) {
+                    entry = gp[key][n];
+                    var item = $('<div class="pc-item"></div>')
+                        .attr('data-name', entry.name || '')
+                        .attr('data-description', entry.description || '')
+                        .attr('data-image-url', entry.image || '')
+                        .attr('data-video-url', entry.video || '')
+                        .text(entry.name || '');
+                    cat.append(item);
+                }
+                pc.append(cat);
+            }
+
+            $('.pc-tab').on('click', function () {
+                var cat = $(this).attr('data-cat');
+                $('.pc-cat').hide();
+                $('#pc-tc-' + cat).fadeIn(200);
+                $('.pc-tab').removeClass('is-active');
+                $(this).addClass('is-active');
+
+                var video = document.getElementById('cd-item-video');
+                if (video) { video.pause(); }
+            });
+
+            var initialRender = true;
+
+            $('.pc-item').on('click', function () {
                 $('.pc-item').removeClass('pc-item-active');
                 $(this).addClass('pc-item-active');
-                
-                $('#cd-item-image').attr('src', $(this).data('image-url'));
-                $('#cd-item-name').html($(this).data('name'));
-                $('#cd-item-description').html($(this).data('description'));
-                if ($(this).data('video-url') !== '') {
-                    $('#cd-item-video').show();
-                    $('#cd-item-video').attr('src', $(this).data('video-url'));
-                    $('#cd-item-video').attr('controls', 'controls');
-                    $('#cd-item-video').get(0).play();
+
+                var name = $(this).attr('data-name');
+                var description = $(this).attr('data-description');
+                var imageUrl = $(this).attr('data-image-url');
+                var videoUrl = $(this).attr('data-video-url');
+
+                var img = $('#cd-item-image');
+                if (imageUrl) {
+                    img.attr('src', imageUrl).show();
                 }
                 else {
-                    $('#cd-item-video').hide();
+                    img.removeAttr('src').hide();
+                }
+
+                $('#cd-item-name').text(name);
+                $('#cd-item-description').html(description);
+
+                var video = $('#cd-item-video');
+                if (videoUrl) {
+                    video.attr('src', videoUrl).show();
+                    var videoEl = video.get(0);
+                    if (!initialRender && videoEl && videoEl.play) {
+                        var playing = videoEl.play();
+                        if (playing && typeof playing.catch === 'function') { playing.catch(function () {}); }
+                    }
+                }
+                else {
+                    video.hide();
+                    var oldVideo = video.get(0);
+                    if (oldVideo) {
+                        oldVideo.pause();
+                        oldVideo.removeAttribute('src');
+                        if (oldVideo.load) { oldVideo.load(); }
+                    }
                 }
             });
-            
+
+            // Open on the first category and entry so the screen is never blank.
+            $('.pc-tab').first().trigger('click');
+            $('.pc-item').first().trigger('click');
+            initialRender = false;
+
             GLOBALS.flags.gamepediaLoaded = true;
         }, function () {
-            
+
         });
     };
     

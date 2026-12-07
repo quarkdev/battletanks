@@ -1,6 +1,18 @@
-<div id="prompt-map-load" class="overlay">
-    <div class="menu-btn-container mbc-2">
-        <textarea id="map-load-json" class="ui_input" type="text" value="" placeholder="Map JSON"></textarea>
-        <div id="load-map-ok" class="menu-btn">LOAD</div>
+<div id="prompt-map-load" class="overlay app-screen" role="dialog" aria-modal="true" aria-labelledby="prompt-map-load-title">
+    <div class="screen screen--center">
+        <div class="dialog panel">
+            <p class="eyebrow">Load</p>
+            <h2 class="dialog-title" id="prompt-map-load-title">Load map</h2>
+            <div class="field">
+                <label for="map-load-json">Map JSON</label>
+                <textarea id="map-load-json" class="input ui_input" placeholder="Paste the map JSON here" spellcheck="false"></textarea>
+            </div>
+            <div class="dialog-actions">
+                <button type="button" id="load-map-ok" class="btn btn-primary">
+                    <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+                    Load map
+                </button>
+            </div>
+        </div>
     </div>
 </div>

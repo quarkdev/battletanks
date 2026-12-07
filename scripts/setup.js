@@ -357,6 +357,10 @@ $(document).ready(function () {
         
         // Load settings from localstorage
         GLOBALS.settings.getl();
+
+        // Reflect the saved values in the enhanced settings controls (range
+        // readouts) now that the DOM values have been restored.
+        if (window.UI && UI.syncSettings) { UI.syncSettings(); }
         
         // Load best scores to global
         var bst = localStorage.getItem('best_scores');

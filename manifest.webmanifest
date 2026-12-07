@@ -9,8 +9,8 @@
     "display": "fullscreen",
     "display_override": ["fullscreen", "standalone"],
     "orientation": "landscape",
-    "background_color": "#000000",
-    "theme_color": "#000000",
+    "background_color": "#070b12",
+    "theme_color": "#070b12",
     "categories": ["games", "entertainment"],
     "prefer_related_applications": false,
     "icons": [

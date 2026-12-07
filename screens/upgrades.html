@@ -1,5 +1,28 @@
-<div id="upgrades-screen" class="overlay">
-    <h1 style="color: #fff">UPGRADES</h1>
-    <div id="upgrades_container" style="text-align: center; margin-top: 220px;"></div>
-    <div class="menu-btn continue-game" style="position: absolute; bottom: 10px; left: 420px;">DONE</div>
+<div id="upgrades-screen" class="overlay app-screen" role="dialog" aria-modal="true" aria-labelledby="upgrades-title">
+    <div class="screen screen--wide">
+        <header class="screen-head">
+            <button type="button" class="icon-btn continue-game" aria-label="Close upgrades">
+                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+            </button>
+            <div class="screen-titles">
+                <p class="eyebrow">Wave break</p>
+                <h1 class="screen-title" id="upgrades-title">Upgrades</h1>
+            </div>
+            <span class="shop-wallet" aria-label="Gold available">
+                <svg class="icon" aria-hidden="true"><use href="#i-coins"></use></svg>
+                <span class="shop-gold-value">0</span>
+            </span>
+        </header>
+
+        <div class="screen-body">
+            <div id="upgrades_container" class="shop-grid"></div>
+        </div>
+
+        <footer class="screen-actions">
+            <button type="button" class="btn btn-primary btn-block continue-game">
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                Done
+            </button>
+        </footer>
+    </div>
 </div>

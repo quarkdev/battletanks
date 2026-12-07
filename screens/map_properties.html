@@ -1,14 +1,37 @@
-<div id="map-properties-screen" class="overlay">
-    <div style="padding-left: 12px;">
-        <h2>WAVES</h2>
-        <div>
-            <button type="button" onclick="$('#dialog-add-wave').show()">Add Wave</button>
-            <button type="button" onclick="calcStrengths()">Calculate Wave Strengths</button>
+<div id="map-properties-screen" class="overlay app-screen" role="dialog" aria-modal="true" aria-labelledby="map-properties-title">
+    <div class="screen">
+        <header class="screen-head">
+            <div class="screen-titles">
+                <p class="eyebrow">Map builder</p>
+                <h1 class="screen-title" id="map-properties-title">Map properties</h1>
+            </div>
+            <span class="screen-badge">Waves</span>
+        </header>
+
+        <div class="screen-body">
+            <div class="panel">
+                <div class="wave-toolbar">
+                    <button type="button" class="btn btn-primary" onclick="$('#dialog-add-wave').show()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                        Add wave
+                    </button>
+                    <button type="button" class="btn btn-ghost" onclick="calcStrengths()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg>
+                        Calculate strengths
+                    </button>
+                </div>
+
+                <div class="wave-scroll">
+                    <ol id="wave-list"></ol>
+                </div>
+            </div>
         </div>
-        <div style="width: 942px; height: 420px;">
-            <ol id="wave-list" style="width: 100%; height: 100%; padding-top: 12px; padding-bottom: 12px; padding-right: 18px; overflow: auto; border: 1px dotted #fff;">
-            </ol>
-        </div>
+
+        <footer class="screen-actions">
+            <button type="button" class="btn btn-primary continue-game">
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                Continue
+            </button>
+        </footer>
     </div>
-    <div class="menu-btn continue-game" style="position: absolute; bottom: 10px; right: 20px">CONTINUE</div>
 </div>

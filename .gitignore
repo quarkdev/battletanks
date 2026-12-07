@@ -219,6 +219,9 @@ node_modules/
 vendor/
 .env
 
+# Local UI verification artifacts (headless Chrome screenshots, audit output)
+.qa/
+
 # Local dev server runtime files
 .server-*.pid
 .server-*.log

@@ -34,6 +34,10 @@ function attachMenuEventListeners() {
         
         // show pre-game settings
         $('#prompt-pre-game-settings').show();
+
+        // Always start on the tank tab so the deployment screen has a
+        // predictable first step on phones.
+        if (window.UI && UI.showDeployTab) { UI.showDeployTab('tank'); }
     });
     
     $('#multiplayer').click(function () {

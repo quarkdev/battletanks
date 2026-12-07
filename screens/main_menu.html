@@ -1,11 +1,89 @@
-<div id="main-menu" class="overlay">
-    <div class="big-title noselect">Battle Tanks</div>
-    <div class="menu-btn-container mbc-3">
-        <div id="start-game" class="menu-btn">SINGLE PLAYER</div>
-        <div id="multiplayer" class="menu-btn">MULTIPLAYER</div>
-        <div id="hall-of-fame" class="menu-btn">HALL OF FAME</div>
-        <div id="map-builder" class="menu-btn">MAP BUILDER</div>
-        <div id="gamepedia" class="menu-btn">GAMEPEDIA</div>
-        <div id="settings" class="menu-btn">SETTINGS</div>
+<div id="main-menu" class="overlay app-screen" role="dialog" aria-modal="true" aria-label="Main menu">
+    <div class="screen screen--menu">
+        <div class="menu-layout">
+            <header class="menu-hero">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg class="icon"><use href="#i-target"></use></svg>
+                    </span>
+                    <div>
+                        <p class="eyebrow">HTML5 Canvas Combat</p>
+                        <h1 class="menu-title"><span>Battle</span> <span class="accent">Tanks</span></h1>
+                    </div>
+                </div>
+
+                <p class="menu-tagline">Top-down armored warfare</p>
+                <p class="menu-blurb">Command a tank against waves of armor. Earn gold between waves, buy upgrades and consumables, and hold the line for as long as you can.</p>
+
+                <ul class="menu-chips" aria-label="Game features">
+                    <li class="chip"><svg class="icon" aria-hidden="true"><use href="#i-waves"></use></svg> Single-player waves</li>
+                    <li class="chip"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg> Touch ready</li>
+                    <li class="chip"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> Offline play</li>
+                </ul>
+
+                <p class="menu-hint">
+                    <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                    Play in landscape for the widest battlefield view.
+                </p>
+            </header>
+
+            <nav class="menu-panel" aria-label="Game modes">
+                <button id="start-game" type="button" class="menu-btn menu-btn--primary">
+                    <span class="menu-btn-icon" aria-hidden="true"><svg class="icon"><use href="#i-play"></use></svg></span>
+                    <span class="menu-btn-copy">
+                        <span class="menu-btn-label">Single Player</span>
+                        <span class="menu-btn-sub">Survive waves and upgrade your tank</span>
+                    </span>
+                    <svg class="icon menu-chev" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                </button>
+
+                <button id="multiplayer" type="button" class="menu-btn">
+                    <span class="menu-btn-icon" aria-hidden="true"><svg class="icon"><use href="#i-users"></use></svg></span>
+                    <span class="menu-btn-copy">
+                        <span class="menu-btn-label">Multiplayer</span>
+                        <span class="menu-btn-sub">Chat and battle online</span>
+                    </span>
+                    <svg class="icon menu-chev" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                </button>
+
+                <button id="hall-of-fame" type="button" class="menu-btn">
+                    <span class="menu-btn-icon" aria-hidden="true"><svg class="icon"><use href="#i-trophy"></use></svg></span>
+                    <span class="menu-btn-copy">
+                        <span class="menu-btn-label">Hall of Fame</span>
+                        <span class="menu-btn-sub">Top commanders and scores</span>
+                    </span>
+                    <svg class="icon menu-chev" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                </button>
+
+                <button id="map-builder" type="button" class="menu-btn">
+                    <span class="menu-btn-icon" aria-hidden="true"><svg class="icon"><use href="#i-map"></use></svg></span>
+                    <span class="menu-btn-copy">
+                        <span class="menu-btn-label">Map Builder</span>
+                        <span class="menu-btn-sub">Design your own battlefield</span>
+                    </span>
+                    <svg class="icon menu-chev" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                </button>
+
+                <button id="gamepedia" type="button" class="menu-btn">
+                    <span class="menu-btn-icon" aria-hidden="true"><svg class="icon"><use href="#i-book"></use></svg></span>
+                    <span class="menu-btn-copy">
+                        <span class="menu-btn-label">Gamepedia</span>
+                        <span class="menu-btn-sub">Tanks, power-ups and upgrades</span>
+                    </span>
+                    <svg class="icon menu-chev" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                </button>
+
+                <button id="settings" type="button" class="menu-btn">
+                    <span class="menu-btn-icon" aria-hidden="true"><svg class="icon"><use href="#i-settings"></use></svg></span>
+                    <span class="menu-btn-copy">
+                        <span class="menu-btn-label">Settings</span>
+                        <span class="menu-btn-sub">Audio, controls and offline play</span>
+                    </span>
+                    <svg class="icon menu-chev" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                </button>
+            </nav>
+        </div>
+
+        <footer class="menu-foot">Local play &middot; No account needed &middot; Progress stays on this device</footer>
     </div>
 </div>

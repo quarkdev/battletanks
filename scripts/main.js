@@ -9,12 +9,18 @@ var menu = function() {
 
     // show menu overlay
     $('#main-menu').fadeIn();
-    
+
+    $('#wave-skip').removeClass('is-visible');
+    $('#fs-toast').removeClass('is-visible');
+
     UTIL.playMusic(menuBGM);
 };
 
 var pause = function () {
     if (typeof TOUCH !== 'undefined') { TOUCH.hide(); }
+
+    $('#wave-skip').removeClass('is-visible');
+    $('#fs-toast').removeClass('is-visible');
 
     // stop the main interval
     if (ui_location === 'game') {
@@ -34,7 +40,7 @@ var pause = function () {
     }
 
     // show pause menu
-    $('.pause-shop-extra').toggle(ui_location === 'game' && GLOBALS.botCount === 0);
+    $('.pause-shop-extra').toggleClass('is-open', ui_location === 'game' && GLOBALS.botCount === 0);
     if (ui_location == 'game') $('#pause-menu').show();
     else if (ui_location == 'editor') $('#editor-menu').show();
     
@@ -631,15 +637,18 @@ var main = function () {
                 cd_timesRun += 1;
                 
                 if (wave_delay-cd_timesRun > 1) {
-                    $('#text-overlay-top').html('Wave ' + (GLOBALS.map.wave.current + 1) + ' in ' + (wave_delay-cd_timesRun) + ' seconds... <span style="pointer-events: all; cursor: pointer;" onclick="UTIL.skipWaveCountDown();">SKIP</span>');
+                    $('#text-overlay-top').html('Wave ' + (GLOBALS.map.wave.current + 1) + ' in ' + (wave_delay-cd_timesRun) + ' seconds...');
+                    $('#wave-skip').addClass('is-visible');
                 }
                 else {
                     $('#text-overlay-top').html('Wave ' + (GLOBALS.map.wave.current + 1) + ' in ' + (wave_delay-cd_timesRun) + ' seconds...');
+                    $('#wave-skip').removeClass('is-visible');
                 }
                 
                 if (cd_timesRun === wave_delay - 1 || cd_skip) {
                     cd_timesRun = wave_delay - 1; // jump timer (in case of skip)
                     cd_skip = false;
+                    $('#wave-skip').removeClass('is-visible');
                     wave_start_sound.get();
                     
                     // replenish health and ammo on start of wave
@@ -665,7 +674,8 @@ var main = function () {
                 else if (cd_timesRun >= wave_delay) {
                     waveCountDown.clear();
                     cd_timesRun = 0;
-                    
+                    $('#wave-skip').removeClass('is-visible');
+
                     spawn_timer.timeout();
                     
                     $('#text-overlay-top').html('Wave: ' + (GLOBALS.map.wave.current));
@@ -827,53 +837,55 @@ var showGameOver = function (state) {
     if (typeof TOUCH !== 'undefined') { TOUCH.hide(); }
 
     var gk_div = document.getElementById('gos-kills');
-    
-    // stop the main interval
-    //cleartwe();
-    
+
+    $('#wave-skip').removeClass('is-visible');
+    $('#fs-toast').removeClass('is-visible');
+    $('#game-over-screen').attr('data-result', state);
+
     switch (state) {
         case 'victory':
-            $('#mt-title').html('VICTORY!');
+            $('#mt-title').text('VICTORY!');
             break;
         case 'gameover':
-            $('#mt-title').html('GAME OVER!');
+            $('#mt-title').text('GAME OVER!');
             break;
         default:
             break;
     }
 
-    $('#ss-notif').hide();
+    $('#ss-notif').empty().hide();
     $('#submit-score').hide();
-    
+
     // get playername from sessionStorage
     var _pn = sessionStorage.getItem('playername');
     _pn = _pn === null || _pn === '' ? 'Guest' : _pn;
-    
+
     $('#playername').val(_pn);
-    
+
     // show game over screen
     $('#game-over-screen').show();
-    
+
     // Animate stats
-     $('#gos-kills').html(''); // clear first
-     
+    $('#gos-kills').html(''); // clear first
+    $('#score-best-high').html('');
+
     var post_stats = STAT.getAll();
     GLOBALS.statistics.tank_type_kills = [];
-    
+
     for (var key in post_stats) {
-        if (key.substr(0, 3) == 'td_') {
+        if (key.substr(0, 3) === 'td_') {
             if (post_stats[key] > 0) {
                 GLOBALS.statistics.tank_type_kills.push({tank: key.substr(3), killed: post_stats[key]});
             }
         }
     }
-    
+
     GLOBALS.statistics.tankAppend = 0;
-    
+
     var looped_stat_tick = function (tank_name) {
         setTimeout(function () {
             tick_sound.get();
-            $('#gosk-' + tank_name).html(GLOBALS.statistics.tankKillTicks);
+            $('#gosk-' + tank_name).text(GLOBALS.statistics.tankKillTicks);
             if (GLOBALS.statistics.tankKillTicks < STAT.get('td_' + tank_name)) {
                 GLOBALS.statistics.tankKillTicks += 1;
                 looped_stat_tick(tank_name);
@@ -883,13 +895,22 @@ var showGameOver = function (state) {
             }
         }, 25);
     };
-    
+
     var looped_stat_append = function () {
         setTimeout(function () {
             if (GLOBALS.statistics.tankAppend < GLOBALS.statistics.tank_type_kills.length) {
                 GLOBALS.statistics.tankKillTicks = 0;
                 var tank_name = GLOBALS.statistics.tank_type_kills[GLOBALS.statistics.tankAppend].tank;
-                $('#gos-kills').append('<div style="background: url(images/ui/dotdot.png) center center no-repeat; margin: 8px 0"><div style="background: url(images/tanks/' + tank_name + '/icon.png) 50px center no-repeat; background-size: contain; width: 200px; height: 52px; float: left;"></div><div id="gosk-' + tank_name + '" style="width: 100px; height: 37px; text-align: left; float: right; color: #fff; font-size: 22px; padding-top: 15px;"></div><div style="clear: both;"></div></div>');
+                var pretty = UTIL.toTitleCase(tank_name.split('_').join(' '));
+
+                $('#gos-kills').append(
+                    '<div class="result-row">' +
+                        '<img class="result-icon" src="images/tanks/' + tank_name + '/icon.png" alt="">' +
+                        '<div class="result-name">' + pretty + '</div>' +
+                        '<div class="result-count" id="gosk-' + tank_name + '">0</div>' +
+                    '</div>'
+                );
+
                 looped_stat_tick(tank_name);
                 GLOBALS.statistics.tankAppend += 1;
                 gk_div.scrollTop = gk_div.scrollHeight;
@@ -897,36 +918,51 @@ var showGameOver = function (state) {
             else {
                 tick_sound.get();
                 var totalCoins = tanks[0].config.coins;
-                $('#gos-kills').append('<div style="background: url(images/ui/dotdot.png) center center no-repeat"><div style="background: url(images/ui/dollar.png) 50px center no-repeat; width: 102px; height: 52px; float: left;"></div><div id="gosk-coins" style="width: 100px; height: 37px; text-align: left; float: right; color: #fff; font-size: 22px; padding-top: 15px;">'+totalCoins+'</div><div style="clear: both;"></div></div>');
+
+                $('#gos-kills').append(
+                    '<div class="result-row">' +
+                        '<img class="result-icon" src="images/ui/dollar.png" alt="">' +
+                        '<div class="result-name">Gold earned</div>' +
+                        '<div class="result-count">' + totalCoins + '</div>' +
+                    '</div>'
+                );
                 gk_div.scrollTop = gk_div.scrollHeight;
-                
-                var best = STAT.get('total_tanks_destroyed') + totalCoins;
+
+                var total = STAT.get('total_tanks_destroyed') + totalCoins;
+                var best = total;
                 var newBest = '';
+
                 if (typeof GLOBALS.player.bestScores[GLOBALS.map.current.name] !== 'undefined') {
                     if (GLOBALS.player.bestScores[GLOBALS.map.current.name] >= best) {
                         best = GLOBALS.player.bestScores[GLOBALS.map.current.name];
                     }
                     else {
                         GLOBALS.player.bestScores[GLOBALS.map.current.name] = best;
-                        newBest = '<span style="padding: 6px; font-size: 24px; color: #fff; background-color: red;">NEW!</span>';
+                        newBest = '<span class="new-best">NEW</span>';
                     }
                 }
                 else {
                     GLOBALS.player.bestScores[GLOBALS.map.current.name] = best;
-                    newBest = '<span style="padding: 6px; font-size: 24px; color: #fff; background-color: red;">NEW!</span>';
+                    newBest = '<span class="new-best">NEW</span>';
                 }
-                $('#score-best-high').html('<br><span id="gosk-total" style="padding-top: 6px; padding-bottom: 6px; color: #fff; font-size: 32px;">TOTAL: ' + (STAT.get('total_tanks_destroyed') + totalCoins) + '</span><br><span style="padding-top: 6px; padding-bottom: 6px; color: #fff; font-size: 32px;">BEST: ' + best + ' ' + newBest + '</span>');
-            
+
+                $('#score-best-high').html(
+                    '<div class="result-summary">' +
+                        '<div class="result-total-row"><span>Total score</span><strong id="gosk-total">' + total + '</strong></div>' +
+                        '<div class="result-total-row is-best"><span>Best on this map</span><strong>' + best + '</strong>' + newBest + '</div>' +
+                    '</div>'
+                );
+
                 // save bestScores to localstorage
                 localStorage.setItem('best_scores', JSON.stringify(GLOBALS.player.bestScores));
-                GLOBALS.statistics.lastScore = STAT.get('total_tanks_destroyed') + totalCoins;
-                
+                GLOBALS.statistics.lastScore = total;
+
                 $('#submit-score').show();
             }
-            
+
         }, 50);
     };
-    
+
     looped_stat_append();
 };
 

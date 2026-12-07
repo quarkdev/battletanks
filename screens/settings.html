@@ -1,85 +1,150 @@
-<div id="settings-screen" class="overlay">
-    <h1 class="blue-text">GAME SETTINGS</h1>
-    <table id="settings-table">
-        <tr>
-            <td class="settings-table-col1">
-                <span style="color: #fff;">Always Show Hitpoints/Shield:</span>
-            </td>
-            <td class="settings-table-col2">
-                <select id="set-ashp">
-                    <option value=0>No</option>
-                    <option value=1>Yes</option>
-                </select>
-            </td>
-        </tr>
-        <tr>
-            <td class="settings-table-col1">
-                <span style="color: #fff;">Screenshake on Hit:</span>
-            </td>
-            <td class="settings-table-col2">
-                <select id="set-ssoh">
-                    <option value=0>Off</option>
-                    <option value=1>On</option>
-                </select>
-            </td>
-        </tr>
-        <tr>
-            <td class="settings-table-col1">
-                <span style="color: #fff;">Screenshake on Death:</span>
-            </td>
-            <td class="settings-table-col2">
-                <select id="set-ssod">
-                    <option value=0>Off</option>
-                    <option value=1>On</option>
-                </select>
-            </td>
-        </tr>
-        <tr>
-            <td class="settings-table-col1">
-                <span style="color: #fff;">Music Volume:</span>
-            </td>
-            <td class="settings-table-col2">
-                <input id="set-mscVol" type="number" min="0" max="200" value="100" />
-            </td>
-        </tr>
-        <tr>
-            <td class="settings-table-col1">
-                <span style="color: #fff;">Sound Effects Volume:</span>
-            </td>
-            <td class="settings-table-col2">
-                <input id="set-sfxVol" type="number" min="0" max="200" value="100" />
-            </td>
-        </tr>
-        <tr>
-            <td class="settings-table-col1">
-                <span style="color: #fff;">Touch Controls:</span>
-            </td>
-            <td class="settings-table-col2">
-                <select id="set-touch">
-                    <option value="auto">Auto-detect</option>
-                    <option value="on">Always On</option>
-                    <option value="off">Off</option>
-                </select>
-            </td>
-        </tr>
-        <tr>
-            <td class="settings-table-col1">
-                <span style="color: #fff;">Fullscreen:</span>
-            </td>
-            <td class="settings-table-col2">
-                <button type="button" class="settings-action" onclick="FULLSCREEN.toggle()">Toggle Fullscreen</button>
-            </td>
-        </tr>
-        <tr>
-            <td class="settings-table-col1">
-                <span style="color: #fff;">Offline Play:</span>
-            </td>
-            <td class="settings-table-col2">
-                <button type="button" class="settings-action" id="install-app-btn">Install App</button>
-                <div class="settings-note" id="install-app-note">Install to play offline.</div>
-            </td>
-        </tr>
-    </table>
+<div id="settings-screen" class="overlay app-screen" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="screen">
+        <header class="screen-head">
+            <button type="button" class="icon-btn main-menu" onclick="GLOBALS.settings.set()" aria-label="Back to main menu">
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+            </button>
+            <div class="screen-titles">
+                <p class="eyebrow">System</p>
+                <h1 class="screen-title" id="settings-title">Settings</h1>
+            </div>
+            <span class="screen-badge">Saved automatically</span>
+        </header>
 
-    <div class="menu-btn main-menu main-menu-gs" onclick="GLOBALS.settings.set()">< MAIN MENU</div>
+        <div class="screen-body settings-body">
+            <section class="panel settings-section" aria-labelledby="settings-gameplay">
+                <h2 class="section-title" id="settings-gameplay">
+                    <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+                    Gameplay
+                </h2>
+
+                <div class="setting-row">
+                    <div class="setting-copy">
+                        <label class="setting-label" for="set-ashp">Always show hitpoints and shield</label>
+                        <p class="setting-desc">Draw health and shield bars above every enemy tank.</p>
+                    </div>
+                    <div class="setting-control">
+                        <select id="set-ashp" class="ui-select" aria-label="Always show hitpoints">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-copy">
+                        <label class="setting-label" for="set-ssoh">Screen shake on hit</label>
+                        <p class="setting-desc">Shake the camera slightly when your tank takes damage.</p>
+                    </div>
+                    <div class="setting-control">
+                        <select id="set-ssoh" class="ui-select" aria-label="Screen shake on hit">
+                            <option value="0">Off</option>
+                            <option value="1">On</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-copy">
+                        <label class="setting-label" for="set-ssod">Screen shake on death</label>
+                        <p class="setting-desc">Shake the camera when a tank is destroyed.</p>
+                    </div>
+                    <div class="setting-control">
+                        <select id="set-ssod" class="ui-select" aria-label="Screen shake on death">
+                            <option value="0">Off</option>
+                            <option value="1">On</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel settings-section" aria-labelledby="settings-audio">
+                <h2 class="section-title" id="settings-audio">
+                    <svg class="icon" aria-hidden="true"><use href="#i-volume"></use></svg>
+                    Audio
+                </h2>
+
+                <div class="setting-row">
+                    <div class="setting-copy">
+                        <label class="setting-label" for="set-mscVol">Music volume</label>
+                        <p class="setting-desc">Menu and battle music. Slide to 0 to mute.</p>
+                    </div>
+                    <div class="setting-control">
+                        <div class="range-wrap">
+                            <input id="set-mscVol" type="range" min="0" max="200" step="5" value="100" aria-label="Music volume">
+                            <output class="range-value" id="set-mscVol-value" for="set-mscVol">100%</output>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-copy">
+                        <label class="setting-label" for="set-sfxVol">Sound effects volume</label>
+                        <p class="setting-desc">Gunfire, explosions and interface sounds.</p>
+                    </div>
+                    <div class="setting-control">
+                        <div class="range-wrap">
+                            <input id="set-sfxVol" type="range" min="0" max="200" step="5" value="100" aria-label="Sound effects volume">
+                            <output class="range-value" id="set-sfxVol-value" for="set-sfxVol">100%</output>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel settings-section" aria-labelledby="settings-controls">
+                <h2 class="section-title" id="settings-controls">
+                    <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+                    Controls
+                </h2>
+
+                <div class="setting-row">
+                    <div class="setting-copy">
+                        <label class="setting-label" for="set-touch">Touch controls</label>
+                        <p class="setting-desc">Auto-detect shows the MOVE stick on phones and tablets. The battlefield still aims and fires with touch.</p>
+                    </div>
+                    <div class="setting-control">
+                        <select id="set-touch" class="ui-select" aria-label="Touch controls">
+                            <option value="auto">Auto-detect</option>
+                            <option value="on">Always on</option>
+                            <option value="off">Off</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-copy">
+                        <span class="setting-label">Fullscreen</span>
+                        <p class="setting-desc">Hide browser chrome for an edge-to-edge battlefield.</p>
+                    </div>
+                    <div class="setting-control">
+                        <button type="button" class="btn btn-ghost settings-action" onclick="FULLSCREEN.toggle()">
+                            <svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg>
+                            Toggle fullscreen
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel settings-section" aria-labelledby="settings-offline">
+                <h2 class="section-title" id="settings-offline">
+                    <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                    Offline play
+                </h2>
+
+                <div class="setting-row">
+                    <div class="setting-copy">
+                        <span class="setting-label">Install the app</span>
+                        <p class="setting-desc">Install Battle Tanks to play without a connection. Needs HTTPS or localhost once, to cache the game.</p>
+                        <div class="settings-note" id="install-app-note">Install to play offline.</div>
+                    </div>
+                    <div class="setting-control">
+                        <button type="button" class="btn btn-primary" id="install-app-btn">
+                            <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                            Install app
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
 </div>

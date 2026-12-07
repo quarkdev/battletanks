@@ -1,10 +1,33 @@
-<div id="pause-menu" class="overlay noselect">
-    <div class="menu-btn-container mbc-2">
-        <div class="menu-btn main-menu">MAIN MENU</div>
-        <div class="menu-btn continue-game">CONTINUE</div>
-        <div class="pause-shop-extra" style="display: none;">
-            <div class="menu-btn pause-shop" onclick="showShopScreen('upgrades')">UPGRADES</div>
-            <div class="menu-btn pause-shop" onclick="showShopScreen('consumables')">CONSUMABLES</div>
+<div id="pause-menu" class="overlay app-screen noselect" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="screen screen--center">
+        <div class="pause-card panel">
+            <p class="eyebrow">Mission paused</p>
+            <h1 id="pause-title">Paused</h1>
+
+            <div class="pause-actions">
+                <button type="button" class="menu-btn continue-game">
+                    <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+                    <span class="menu-btn-label">Continue</span>
+                </button>
+
+                <div class="pause-shop-extra">
+                    <button type="button" class="menu-btn pause-shop" onclick="showShopScreen('upgrades')">
+                        <svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg>
+                        <span class="menu-btn-label">Upgrades</span>
+                    </button>
+                    <button type="button" class="menu-btn pause-shop" onclick="showShopScreen('consumables')">
+                        <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+                        <span class="menu-btn-label">Consumables</span>
+                    </button>
+                </div>
+
+                <button type="button" class="menu-btn main-menu">
+                    <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+                    <span class="menu-btn-label">Main menu</span>
+                </button>
+            </div>
+
+            <p class="pause-hint">Tap Continue or press Esc to resume the battle.</p>
         </div>
     </div>
 </div>

@@ -35,6 +35,7 @@ var SHELL_FILES = [
 
     // styles
     './css/style.css',
+    './css/ui.css',
     './css/touch.css',
     './css/editor.css',
     './css/chat.css',
@@ -86,6 +87,7 @@ var SHELL_FILES = [
     './scripts/setup.js',
     './scripts/load.js',
     './scripts/touch.js',
+    './scripts/ui.js',
     './scripts/listener.js',
     './scripts/multiplayer.js',
     './scripts/main.js',

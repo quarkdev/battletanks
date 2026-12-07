@@ -1,19 +1,41 @@
-<div id="gamepedia-screen" class="overlay">
-    <h1 class="blue-text">Battletanks Gamepedia</h1>
-    <div id="pedia-tabs">
-    </div>
-    <div id="pedia-content">
-    </div>
-    <div id="content-data">
-        <div id="cd-item-nd-data">
-            <img id="cd-item-image" class="flip-vertical" />
-            <h2 id="cd-item-name"></h2>
-            <p id="cd-item-description"></p>
+<div id="gamepedia-screen" class="overlay app-screen" role="dialog" aria-modal="true" aria-labelledby="pedia-title">
+    <div class="screen screen--wide">
+        <header class="screen-head">
+            <button type="button" class="icon-btn main-menu" onclick="document.getElementById('cd-item-video').pause()" aria-label="Back to main menu">
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+            </button>
+            <div class="screen-titles">
+                <p class="eyebrow">Field manual</p>
+                <h1 class="screen-title" id="pedia-title">Gamepedia</h1>
+            </div>
+            <span class="screen-badge">Tanks &middot; Power-ups &middot; Upgrades</span>
+        </header>
+
+        <div class="screen-body">
+            <div class="pedia-layout">
+                <nav id="pedia-tabs" class="pedia-tabs" aria-label="Gamepedia categories"></nav>
+
+                <div id="pedia-content" class="pedia-list panel" aria-label="Entries"></div>
+
+                <div id="content-data" class="pedia-detail panel">
+                    <div id="cd-item-nd-data">
+                        <img id="cd-item-image" class="flip-vertical" alt="">
+                        <h2 id="cd-item-name"></h2>
+                        <div id="cd-item-description"></div>
+                    </div>
+                    <div id="cd-item-v-data">
+                        <video id="cd-item-video" controls playsinline preload="metadata">
+                        </video>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div id="cd-item-v-data">
-            <video id="cd-item-video">
-            </video>
-        </div>
+
+        <footer class="screen-actions">
+            <button type="button" class="btn btn-ghost main-menu" onclick="document.getElementById('cd-item-video').pause()">
+                <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+                Main menu
+            </button>
+        </footer>
     </div>
-    <div class="menu-btn main-menu main-menu-gs" onclick="document.getElementById('cd-item-video').pause()">< MAIN MENU</div>
 </div>
