@@ -1,10 +1,11 @@
 name: Deploy to Cloudways
 
 # Automatic deploys are paused: the current Cloudways access token is scoped
-# only to /git/pull and returns insufficient_scope for /git/key, /git/history
-# and /git/clone, so the workflow cannot inspect or initialise the deployment.
+# only to /git/pull, so it cannot inspect or initialise the deployment
+# (/git/key, /git/history and /git/clone are out of scope). Clone additionally
+# requires the app's public SSH key as a deploy key on this repository.
 # Re-add `push: branches: [ master ]` after replacing CLOUDWAYS_ACCESS_TOKEN
-# with a Full Access token (or adding the Cloudways Git key as a deploy key).
+# with a Full Access token (and adding the Cloudways Git key as a deploy key).
 on:
   workflow_dispatch:
     inputs:
@@ -46,6 +47,13 @@ jobs:
             --data-urlencode "brach_name=master" \
             --data-urlencode "deploy_path=public_html"
 
+      # Cloudways only accepts an SSH remote as git_url. Sending the HTTPS clone
+      # URL is rejected by the API's regex validation with HTTP 422:
+      #   {"message":"The git url format is invalid.",
+      #    "errors":[{"code":"regex","message":"The git url format is invalid."}]}
+      # SSH also requires the application's public key to be a deploy key on
+      # this repository; set the CLOUDWAYS_GIT_URL secret to override the
+      # default remote below.
       - name: Trigger Cloudways Git Clone
         if: inputs.mode == 'clone'
         shell: bash
@@ -53,19 +61,24 @@ jobs:
           CLOUDWAYS_ACCESS_TOKEN: ${{ secrets.CLOUDWAYS_ACCESS_TOKEN }}
           CLOUDWAYS_SERVER_ID: ${{ secrets.CLOUDWAYS_SERVER_ID }}
           CLOUDWAYS_APP_ID: ${{ secrets.CLOUDWAYS_APP_ID }}
+          CLOUDWAYS_GIT_URL: ${{ secrets.CLOUDWAYS_GIT_URL || 'git@github.com:quarkdev/battletanks.git' }}
         run: |
           set -euo pipefail
-          curl --fail-with-body --silent --show-error \
+          echo "Cloning ${CLOUDWAYS_GIT_URL} (branch master) into public_html..."
+          if ! curl --fail-with-body --silent --show-error \
             --max-time 120 \
             --request POST "https://api.cloudways.com/api/v1/git/clone" \
             --header "Authorization: Bearer ${CLOUDWAYS_ACCESS_TOKEN}" \
             --header "Accept: application/json" \
             --data-urlencode "server_id=${CLOUDWAYS_SERVER_ID}" \
             --data-urlencode "app_id=${CLOUDWAYS_APP_ID}" \
-            --data-urlencode "git_url=https://github.com/quarkdev/battletanks.git" \
+            --data-urlencode "git_url=${CLOUDWAYS_GIT_URL}" \
             --data-urlencode "branch_name=master" \
             --data-urlencode "brach_name=master" \
-            --data-urlencode "deploy_path=public_html"
+            --data-urlencode "deploy_path=public_html"; then
+            echo "::error::Cloudways git clone failed. git_url must be the SSH remote and the Cloudways app's public SSH key must already be a deploy key on this repository."
+            exit 1
+          fi
 
       - name: Verify live deployment
         shell: bash
