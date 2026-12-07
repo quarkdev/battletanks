@@ -1,11 +1,39 @@
-<div id="editor-menu" class="overlay">
-    <div class="menu-btn-container mbc-6">
-        <div class="menu-btn main-menu">MAIN MENU</div>
-        <div id="map-properties" class="menu-btn">PROPERTIES</div>
-        <div id="save-map" class="menu-btn">SAVE MAP</div>
-        <div id="load-map" class="menu-btn">LOAD MAP</div>
-        <div id="import-map" class="menu-btn">IMPORT MAP</div>
-        <div id="export-map" class="menu-btn">EXPORT MAP</div>
-        <div class="menu-btn continue-game">CONTINUE</div>
+<div id="editor-menu" class="overlay app-screen noselect" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+    <div class="screen screen--center">
+        <div class="pause-card panel">
+            <p class="eyebrow">Map builder</p>
+            <h1 id="editor-title">Editor paused</h1>
+
+            <div class="pause-actions">
+                <button type="button" class="menu-btn continue-game">
+                    <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+                    <span class="menu-btn-label">Continue editing</span>
+                </button>
+                <button type="button" id="map-properties" class="menu-btn">
+                    <svg class="icon" aria-hidden="true"><use href="#i-waves"></use></svg>
+                    <span class="menu-btn-label">Map properties</span>
+                </button>
+                <button type="button" id="save-map" class="menu-btn">
+                    <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                    <span class="menu-btn-label">Save map</span>
+                </button>
+                <button type="button" id="load-map" class="menu-btn">
+                    <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                    <span class="menu-btn-label">Load map</span>
+                </button>
+                <button type="button" id="import-map" class="menu-btn">
+                    <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                    <span class="menu-btn-label">Import map</span>
+                </button>
+                <button type="button" id="export-map" class="menu-btn">
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                    <span class="menu-btn-label">Export map</span>
+                </button>
+                <button type="button" class="menu-btn main-menu">
+                    <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+                    <span class="menu-btn-label">Main menu</span>
+                </button>
+            </div>
+        </div>
     </div>
 </div>

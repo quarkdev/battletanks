@@ -1,6 +1,18 @@
-<div id="prompt-map-import" class="overlay">
-    <div class="menu-btn-container mbc-2">
-        <input id="map-string" class="ui_input" type="text" value="" placeholder="Map String" />
-        <div id="import-map-ok" class="menu-btn">IMPORT</div>
+<div id="prompt-map-import" class="overlay app-screen" role="dialog" aria-modal="true" aria-labelledby="prompt-map-import-title">
+    <div class="screen screen--center">
+        <div class="dialog panel">
+            <p class="eyebrow">Import</p>
+            <h2 class="dialog-title" id="prompt-map-import-title">Import map</h2>
+            <div class="field">
+                <label for="map-string">Map JSON</label>
+                <textarea id="map-string" class="input ui_input" placeholder="Paste the exported map JSON here" spellcheck="false"></textarea>
+            </div>
+            <div class="dialog-actions">
+                <button type="button" id="import-map-ok" class="btn btn-primary">
+                    <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                    Import
+                </button>
+            </div>
+        </div>
     </div>
 </div>

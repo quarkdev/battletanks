@@ -15,6 +15,38 @@ local play only, websockets-based multiplayer to come
 |<kbd>Alt</kbd> + <kbd>C</kbd>                                     |Show Consumables|
 |<kbd>1</kbd> - <kbd>5</kbd> or <kbd>Num 1</kbd> - <kbd>Num 5</kbd>|Use Consumables |
 
+### Interface
+
+The menus and full-screen screens are rendered outside the scaled game stage,
+so their text and controls keep their real CSS-pixel size on every display.
+The visual language is a dark tactical console: panel-based screens, a header
+with one clear back action, and a sticky action bar for the primary action.
+
+- Menu and screen controls are at least 44 x 44 CSS pixels on desktop, and
+  48 x 48 or larger on coarse-pointer (touch) devices. Menu rows are 64 px
+  tall.
+- Layouts collapse to a single column on phones, respect
+  `env(safe-area-inset-*)` on notched devices, and scroll internally instead
+  of zooming the page.
+- Buttons have pressed and `:focus-visible` states and are real `<button>`
+  elements, so the screens work with a keyboard (Tab / Shift+Tab, Enter,
+  Space) as well as touch.
+- The pre-game screen splits into **Tank** and **Map** tabs on narrow
+  displays, so picking a map does not mean scrolling past every tank stat.
+  The map preview is drawn from the map's destructibles and spawn points, so
+  it needs no extra download.
+- The wave-break shop uses cards with always-visible descriptions, quantity
+  steppers and full-size Buy buttons. Hover-only tooltips are gone.
+- Settings saves as soon as a control changes. Volume sliders show their
+  value, and the back button stays large.
+- In battle, the MOVE stick and consumable bar are real-size controls outside
+  the scaled stage. The consumable grid sits at the bottom-right in portrait
+  and beside the stick in landscape, so it never covers the ammo counter.
+
+Styling lives in `css/style.css` (game shell and in-battle HUD),
+`css/ui.css` (design system and screens), `css/touch.css` (thumb controls and
+fullscreen chrome), and `css/editor.css` (map-editor specifics).
+
 ### Touch controls
 
 Touch controls are shown automatically on phones/tablets (coarse pointer), and
@@ -33,13 +65,20 @@ right. The battlefield aim works like holding the left mouse button on desktop,
 including while the tank is moving.
 
 The game still uses the original 1024x608 canvas scaled to fit the window; the
-MOVE stick lives outside that scaled stage so it stays finger-sized.
+MOVE stick, consumable bar and the other thumb controls live outside that
+scaled stage so they stay finger-sized. Consumable slots are 52 px on touch
+screens, and the wave-break shop opens from 48 px buttons next to or above the
+stick. On very narrow phones the shop stacks into a vertical rail so it never
+overlaps the consumables.
 
 ### Fullscreen
 
-The fullscreen button (top right, and in **Settings**) requests browser
-fullscreen. On Android/desktop this hides the browser chrome; on phones that
-support it the game also asks for landscape orientation.
+The fullscreen button (top right on the main menu and during a battle, plus a
+button in **Settings**) requests browser fullscreen. It is hidden on the inner
+screens so it never covers their headers. On Android/desktop this hides the
+browser chrome; on phones that support it the game also asks for landscape
+orientation. The in-game pause and fullscreen buttons use 48 px targets (52 px
+on touch screens).
 
 - **Desktop**: Chrome, Edge, Firefox and Safari support the Fullscreen API.
 - **Android**: Chrome/Firefox support it.

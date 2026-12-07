@@ -1,28 +1,48 @@
-body,
-input,
-select,
-textarea {
-    font-family: 'Cabin Condensed', sans-serif;
+/* =========================================================================
+   BattleTanks - game shell and in-battle HUD
+   -------------------------------------------------------------------------
+   This file styles the fixed 1024x608 canvas, the HUD that lives inside the
+   scaled stage, and the touch-sized in-battle controls. Menu / screen styling
+   lives in css/ui.css, touch controls in css/touch.css.
+   ========================================================================= */
+
+/* ---- Base ---------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
 }
 
 body {
-    background-color: #000;
+    background-color: #05070b;
+    color: #eef3f8;
+    font-family: 'Cabin Condensed', system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
 }
 
-#game-screen {
-    /* outline instead of border: keeps the canvas content box exactly 1024x608,
-       which the mouse -> world coordinate mapping relies on. */
-    border: 0;
-    outline: 1px solid grey;
-    cursor: crosshair;
-    display: block;
-    margin: 0 auto;
+body,
+input,
+select,
+textarea,
+button {
+    font-family: 'Cabin Condensed', system-ui, sans-serif;
 }
 
-html, body {
-    width:  100%;
-    height: 100%;
-    margin: 0px;
+/* The inline SVG icon sprite must not take up layout space, but it must stay
+   rendered (display:none can break <use> references in some browsers). */
+#icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
     overflow: hidden;
 }
 
@@ -30,301 +50,36 @@ button {
     cursor: pointer;
 }
 
-.big-title {
-    margin-top: 56px;
-    font-size: 96px;
-    color: #0058b3;
-    font-weight: bold;
-    text-shadow: 0 1px 0 #ccc,
-               0 2px 0 #c9c9c9,
-               0 3px 0 #bbb,
-               0 4px 0 #b9b9b9,
-               0 5px 0 #aaa,
-               0 6px 1px rgba(0,0,255,.1),
-               0 0 5px rgba(0,0,255,.1),
-               0 1px 3px rgba(0,0,255,.3),
-               0 3px 5px rgba(0,0,255,.2),
-               0 5px 10px rgba(0,0,255,.25),
-               0 10px 10px rgba(0,0,255,.2),
-               0 20px 20px rgba(0,0,255,.15);
+[hidden] {
+    display: none !important;
 }
 
-@keyframes pulse {
-  0% {
-    text-shadow: 0 1px 0 #ccc,
-               0 2px 0 #c9c9c9,
-               0 3px 0 #bbb,
-               0 4px 0 #b9b9b9,
-               0 5px 0 #aaa,
-               0 6px 1px rgba(0,0,255,.1),
-               0 0 5px rgba(0,0,255,.1),
-               0 1px 3px rgba(0,0,255,.3),
-               0 3px 5px rgba(0,0,255,.2),
-               0 5px 10px rgba(0,0,255,.25),
-               0 10px 10px rgba(0,0,255,.2),
-               0 20px 20px rgba(0,0,255,.15);
-  }
-  50% {
-    text-shadow: 0 1px 0 #ccc,
-               0 2px 0 #c9c9c9,
-               0 3px 0 #bbb,
-               0 4px 0 #b9b9b9,
-               0 5px 0 #aaa,
-               0 9px 4px rgba(0,0,255,.1),
-               0 0 8px rgba(0,0,255,.1),
-               0 4px 6px rgba(0,0,255,.3),
-               0 6px 8px rgba(0,0,255,.2),
-               0 8px 13px rgba(0,0,255,.25),
-               0 13px 13px rgba(0,0,255,.2),
-               0 23px 23px rgba(0,0,255,.15);
-  }
-  100% {
-    text-shadow: 0 1px 0 #ccc,
-               0 2px 0 #c9c9c9,
-               0 3px 0 #bbb,
-               0 4px 0 #b9b9b9,
-               0 5px 0 #aaa,
-               0 6px 1px rgba(0,0,255,.1),
-               0 0 5px rgba(0,0,255,.1),
-               0 1px 3px rgba(0,0,255,.3),
-               0 3px 5px rgba(0,0,255,.2),
-               0 5px 10px rgba(0,0,255,.25),
-               0 10px 10px rgba(0,0,255,.2),
-               0 20px 20px rgba(0,0,255,.15);
-  }
+:focus-visible {
+    outline: 3px solid rgba(76, 161, 255, 0.8);
+    outline-offset: 2px;
 }
 
-#health-bar,
-#current-health,
-#current-health-anim,
-#hNum    {
-    width: 1024px;
-    height: 20px;
-    position: relative;
-}
-
-#external-hud {
-    display: none;
-}
-
-#health-bar {
-    border: 1px solid black;
-    z-index: 1;
-}
-
-#hNum {
-    text-align: center;
-    top: -20px;
-    z-index: 1000;
-}
-
-#current-health {
-    background-color: #66CD00;
-    z-index: 100;
-}
-
-#current-health-anim {
-    background-color: grey;
-    z-index: 10;
-}
-
-#combat-log {
-    height: 100px;
-    width: 1024px;
-    font-size: 11px;
-    text-align: left;
-    overflow: scroll;
-    border: 1p solid grey;
-    display: none;
-}
-
-#canvas-wrap {
-    position: relative;
-    text-align: center;
-}
-
-.overlay {
-    position: absolute;
-    width: 1026px;
-    height: 610px;
-    background-color: rgba(0, 0, 0, 0.75);
-    top: 0;
-    left: 0;
-    display: none;
-}
-
-#main-menu {
-    background: #000;
-    opacity: 1.0;
-}
-
-.menu-btn {
+.noselect,
+.non-interactive {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     -khtml-user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;
     user-select: none;
-    width: 200px;
-    margin: 12px auto;
-    padding: 12px 18px;
-    text-align: center;
-    color: #0058b3;
-    font-weight: bold;
-    font-size: 24px;
-    cursor: pointer;
-    transition: color 0.15s, background-color 0.15s, transform 0.2s;
 }
 
-.menu-txt {
-    width: 200px;
-    margin: 12px auto;
-    padding: 12px 18px;
-    text-align: center;
-    color: #fff;
-    font-weight: normal;
-    font-size: 24px;
+.non-interactive {
+    pointer-events: none;
 }
 
-.stat-title {
-    width: 200px;
-    margin: 12px auto;
-    padding: 6px 18px;
-    text-align: center;
-    color: #0058b3;
-    font-weight: bold;
-    font-size: 16px;
-}
-
-.stat-txt {
-    font-family: 'Droid Sans Mono', sans-serif;
-    width: 200px;
-    margin: 2px auto;
-    padding: 2px 18px;
-    text-align: left;
-    color: #0058b3;
-    font-weight: bold;
-    font-size: 12px;
-}
-
-.menu-btn-container {
-    width: 200px;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    
-}
-
-#progress {
-    text-align: center;
-}
-
-#progress-bar {
-    width: 300px;
-    height: 20px;
-    position: absolute;
-    left: 362px;
-    top: 284px;
-}
-
-#progress-text {
-    margin-top: 260px;
-    color: #fff;
-}
-
-#progress-text-done {
-    color: #fff;
-    font-size: 12px;
-    margin-top: 32px;
-    display: none;
-}
-
-.ui_input,
-#map-name,
-#map-name-ex {
-    font-size: 16px;
-    width: 208px;
-    padding: 12px;
-    height: 30px;
-    margin: 0 auto;
-}
-
-#map-desc,
-#map-desc-ex {
-    margin-top: 12px;
-    font-size: 16px;
-    width: 210px;
-    padding: 12px;
-    height: 120px;
-    margin: 0 auto;
-}
-
-.flip-vertical {
-    -moz-transform: scaleY(-1);
-    -webkit-transform: scaleY(-1);
-    -o-transform: scaleY(-1);
-    transform: scaleY(-1);
-    -ms-filter: flipv; /*IE*/
-    filter: flipv; /*IE*/
-}
-
-#editor-ui {
-    display: none;
-    text-align: center;
-}
-
-.placeable-icon {
-    cursor: pointer;
-    border: 3px solid black;
-    transition: border 0.2s;
-}
-
-.placeable-icon:hover {
-    border: 3px solid white;
-}
-
-.mbc-6 {
-    margin: -254px 0 0 -100px;
-}
-
-.mbc-5 {
-    margin: -212px 0 0 -100px;
-}
-
-.mbc-4 {
-    margin: -170px 0 0 -100px;
-}
-
-.mbc-3 {
-    margin: -128px 0 0 -100px;
-}
-
-.mbc-2 {
-    margin: -84px 0 0 -100px; /* offset for menus with 2 items */
-}
-
-.mbc-1 {
-    margin: -42px 0 0 -100px;
-}
-
-.menu-btn:hover {
-    transform: scale(0.9);
-    color: #fff;
-    background-color: #0058b3;
-}
-
-.menu-btn:active {
-    transform: scale(0.7);
-}
+/* ---- Stage --------------------------------------------------------------- */
 
 /* Full-window shell: the stage below is a fixed 1026x630 "design box" that is
    uniformly scaled (letterboxed) to fit the browser window by scripts/stage.js. */
 #canvas-ui-wrap {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -340,209 +95,87 @@ button {
     will-change: transform;
 }
 
-#tank-select {
+#canvas-wrap {
+    position: relative;
+    width: 1026px;
+    text-align: center;
+}
+
+#game-screen {
+    /* outline instead of border: keeps the canvas content box exactly 1024x608,
+       which the mouse -> world coordinate mapping relies on. */
+    border: 0;
+    outline: 1px solid #0f1826;
+    cursor: crosshair;
+    display: block;
+    margin: 0 auto;
+    background: #000;
+}
+
+.hud-gradient {
     position: absolute;
-    width: 900px;
-    padding: 8px 8px;
-    left: 50%;
-    top: 60px;
-    margin-left: -450px;
-    border: 1px dotted rgba(255, 255, 255, 0.5);
-}
-
-#tank-info-wrapper {
+    top: 0;
+    left: 0;
     width: 100%;
-    height: 40px;
-    clear: both;
-    overflow: hidden;
-    font-size: 14px;
-    color: #0058b3;
-    font-weight: bold;
+    height: 608px;
+    background: url(../images/ui/hud-gradient.png) center repeat-x;
+    pointer-events: none;
 }
 
-#tank-name-type {
-    width: 768px;
-    height: 24px;
-    padding-top: 6px;
-    border: 1px dotted rgba(255, 255, 255, 0.5);
-    float: left;
+/* ---- Health bar ---------------------------------------------------------- */
+
+#external-hud {
+    display: none;
 }
 
-#tank-next,
-#tank-prev {
-    width: 60px;
-    height: 24px;
-    padding-top: 6px;
-    color: #0058b3;
-    border: 1px dotted rgba(255, 255, 255, 0.5);
-    float: right;
-    cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
+#health-bar,
+#current-health,
+#current-health-anim,
+#hNum {
+    width: 1024px;
+    height: 20px;
+    position: relative;
 }
 
-#tank-next:hover,
-#tank-prev:hover {
-    background-color: #0058b3;
+#health-bar {
+    border: 1px solid #000;
+    z-index: 1;
+    background: #1a1f27;
+}
+
+#hNum {
+    text-align: center;
+    top: -20px;
+    z-index: 1000;
     color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 20px;
+    text-shadow: 0 1px 3px #000;
 }
 
-#tank-is-wrapper {
-    width: 100%;
-    clear: both;
-    overflow: hidden;
+#current-health {
+    background-color: #66cd00;
+    z-index: 100;
+    transition: width 0.15s linear;
 }
 
-#tank-img {
-    width: 234px;
-    height: 234px;
-    float: left;
-    background-color: #000;
+#current-health-anim {
+    background-color: rgba(255, 255, 255, 0.18);
+    z-index: 10;
 }
 
-#tank-chassis-img,
-#tank-turret-img {
-    width: 100%;
-    height: 100%;
-    background-repeat: no-repeat;
-    background-position: center;
-}
-
-#tank-chassis-img {
-    -webkit-animation:spin 22s linear infinite;
-    -moz-animation:spin 22s linear infinite;
-    animation:spin 22s linear infinite;
-}
-
-#tank-turret-img {
-    -webkit-animation:spin 16s linear infinite;
-    -moz-animation:spin 16s linear infinite;
-    animation:spin 16s linear infinite;
-}
-
-@-moz-keyframes spin { 100% { -moz-transform: rotate(360deg); } }
-@-webkit-keyframes spin { 100% { -webkit-transform: rotate(360deg); } }
-@keyframes spin { 100% { -webkit-transform: rotate(360deg); transform:rotate(360deg); } }
-
-#tank-stats {
-    width: 637px;
-    height: 150px;
-    float: left;
-    margin-left: 12px;
-}
-
-#tstat-table td {
-    font-family: 'Droid Sans', sans-serif;
-    color: #fff;
+#combat-log {
+    height: 100px;
+    width: 1024px;
     font-size: 11px;
     text-align: left;
+    overflow: scroll;
+    border: 1px solid grey;
+    display: none;
 }
 
-.ts-bar {
-    height: 8px;
-    background: green;
-}
-
-.ts-bar {
-    transition: width 0.3s;
-}
-
-.ts-fcol {
-    width: 120px;
-}
-
-#ts-firepower,
-#ts-armor,
-#ts-mobility,
-#ts-firingrate {
-    height: 12px;
-    width: 0;
-    background: url(../images/ui/stat-bar.png) center right no-repeat;
-    color: red;
-}
-
-.start-battle-ok {
-    position: absolute;
-    left: 80%;
-    top: 520px;
-    margin-left: -100px;
-}
-
-.main-menu-gs {
-    position: absolute;
-    left: 20%;
-    top: 520px;
-    margin-left: -100px;
-}
-
-#minimap,
-#minimap-bg {
-    pointer-events: none;
-    position: absolute;
-    top: 1px;
-    left: 1px;
-    border: 1px dotted #000;
-    opacity: 0.5;
-    display: visible;
-}
-
-#kill-count {
-    height: 36px;
-    position: absolute;
-    top: 10px;
-    left: 888px;
-    font-size: 28px;
-    font-weight: bold;
-    padding-left: 62px;
-    background: url(../images/ui/dead-tank.png) center left no-repeat;
-    color: #fff;
-}
-
-#gold-count {
-    height: 36px;
-    position: absolute;
-    top: 10px;
-    left: 742px;
-    font-size: 28px;
-    font-weight: bold;
-    padding-left: 36px;
-    background: url(../images/ui/dollar.png) center left no-repeat;
-    color: #fff;
-}
-
-#ammo-count {
-    height: 36px;
-    position: absolute;
-    top: 570px;
-    left: 888px;
-    font-size: 28px;
-    font-weight: bold;
-    padding-left: 40px;
-    background: url(../images/ui/ammo.png) center left no-repeat;
-    color: #fff;
-}
-
-#text-overlay-center {
-    opacity: 0;
-    padding-top: 292px;
-    width: 1024px;
-    position: absolute;
-    top: 0;
-    text-align: center;
-    font-size: 26px;
-    font-weight: bold;
-    color: #fff;
-}
-
-#text-overlay-top {
-    padding-top: 10px;
-    margin-left: 242px;
-    position: absolute;
-    top: 0;
-    text-align: center;
-    font-size: 22px;
-    font-weight: bold;
-    color: #fff;
-}
+/* ---- In-battle HUD (inside the scaled stage) ----------------------------- */
 
 .hud {
     pointer-events: none;
@@ -553,196 +186,333 @@ button {
     text-shadow: 1px 2px 3px #000;
 }
 
-.non-interactive {
+#minimap,
+#minimap-bg {
     pointer-events: none;
-    -moz-user-select: none;
-    -webkit-user-select: none;
-    user-select: none;
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    border: 1px solid rgba(0, 0, 0, 0.65);
+    opacity: 0.45;
 }
 
-.noselect {
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    -khtml-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
+#kill-count {
+    height: 36px;
+    position: absolute;
+    top: 10px;
+    left: 888px;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 36px;
+    padding-left: 62px;
+    background: url(../images/ui/dead-tank.png) center left no-repeat;
+    color: #fff;
+}
+
+#gold-count {
+    height: 36px;
+    position: absolute;
+    top: 10px;
+    left: 742px;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 36px;
+    padding-left: 36px;
+    background: url(../images/ui/dollar.png) center left no-repeat;
+    color: #ffd24a;
+}
+
+#ammo-count {
+    height: 36px;
+    position: absolute;
+    top: 570px;
+    left: 888px;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 36px;
+    padding-left: 44px;
+    background: url(../images/ui/ammo.png) center left no-repeat;
+    color: #fff;
+}
+
+#text-overlay-center {
+    opacity: 0;
+    padding-top: 292px;
+    width: 1024px;
+    left: 0;
+    position: absolute;
+    top: 0;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
+#text-overlay-top {
+    padding-top: 10px;
+    left: 0;
+    width: 1024px;
+    position: absolute;
+    top: 0;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+body.touch-game #kill-count,
+body.touch-game #gold-count,
+body.touch-game #ammo-count {
+    font-size: 36px;
+}
+
+body.touch-game #text-overlay-top {
+    font-size: 30px;
+}
+
+body.touch-game #text-overlay-center {
+    font-size: 34px;
+}
+
+/* ---- Fixed in-battle controls (outside the scaled stage) ----------------- */
+
+#hud-fixed {
+    position: fixed;
+    inset: 0;
+    z-index: 7000;
+    pointer-events: none;
+}
+
+/* Shop panel, shown between waves. */
+#shop-ui {
+    position: fixed;
+    left: calc(env(safe-area-inset-left, 0px) + 18px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 44px);
+    display: none;
+    pointer-events: auto;
+}
+
+.shop-hud-panel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 16px;
+    border: 1px solid rgba(120, 180, 255, 0.35);
+    background: rgba(8, 14, 24, 0.9);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.shop-hud-title {
+    padding: 0 8px 0 6px;
+    color: #8fb6e8;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
 }
 
 .shop-btn {
-    border-left: 4px solid rgba(255, 255, 255, 0.2);
-    padding-left: 8px;
-    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 11px;
+    border: 1px solid rgba(120, 180, 255, 0.3);
+    background: rgba(47, 143, 255, 0.16);
+    color: #fff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.shop-btn:hover {
-    border-left: 4px solid white;
+.shop-btn:hover,
+.shop-btn:focus-visible {
+    background: rgba(47, 143, 255, 0.34);
+    border-color: rgba(140, 200, 255, 0.6);
 }
 
-#shop-ui {
-    text-align: left;
+.shop-btn .icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* Consumable inventory, built by scripts/tank.js. */
+#inventory-hud {
+    position: fixed;
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    display: none;
+    max-width: calc(100vw - 24px);
     pointer-events: auto;
-    position: absolute;
-    top: 240px;
-    color: #fff;
-    margin-left: 10px;
 }
 
-#map-properties-screen {
-    text-align: left;
+.inventory-row {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.consumable-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(8, 14, 24, 0.82);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.consumable-item:hover,
+.consumable-item:focus-visible {
+    border-color: rgba(120, 190, 255, 0.75);
+    background: rgba(20, 40, 66, 0.9);
+}
+
+.ci-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    cursor: pointer;
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.ci-stack {
+    position: absolute;
+    right: -4px;
+    top: -7px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ffc247;
+    color: #071018;
     font-size: 12px;
-    color: #0058b3;
-}
-
-/* Map selection */
-#map-select-wrapper {
-    position: absolute;
-    padding: 8px 8px;
-    top: 360px;
-    left: 50%;
-    margin-left: -340px;
-	width: 680px;
-	height: 120px;
-    font-size: 13px;
-    color: grey;
-}
-
-#ms-img {
+    font-weight: 700;
+    line-height: 20px;
     text-align: center;
-    float: left;
-    width: 144px;
-    height: 144px;
-    border: 1px dotted rgba(255, 255, 255, 0.5);
-    background: url(../images/placeholders/map.png) no-repeat;
 }
 
-#ms-info {
-    padding: 12px;
-    text-align: left;
-    color: #0058b3;
-    float: left;
-    width: 364px;
-    height: 120px;
-    border: 1px dotted rgba(255, 255, 255, 0.5);
-    overflow-y: scroll;
-}
-
-#ms-info hr {
-    opacity: 0.5;
-}
-
-#ms-prev,
-#ms-next {
-    float: left;
-    width: 72px;
-    height: 146px;
-    cursor: pointer;
-    opacity: 0.5;
-    transition: opacity 0.2s;
-}
-
-#ms-prev:hover,
-#ms-next:hover {
-    opacity: 1;
-}
-
-#ms-prev {
-    background: url(../images/ui/map-prev.png) no-repeat;
-}
-
-#ms-next {
-    background: url(../images/ui/map-next.png) no-repeat;
-}
-
-#timed-event-container {
-    padding: 12px;
-    max-height: 220px;
-    overflow: auto;
-}
-
-.white-text {
-    color: #fff;
-}
-
-.blue-text {
-    color: #0058b3;
-}
-
-#pedia-tabs {
-    width: 7%;
-    height: 64%;
-    margin-left: 22px;
-    padding: 22px 0;
-    text-align: left;
-    float: left;
-}
-
-#pedia-content {
-    border: 1px dotted rgba(255, 255, 255, 0.5);
-    width: 28%;
-    height: 64%;
-    overflow-y: scroll;
-    overflow-x: hidden;
-    padding: 22px 0;
-    text-align: left;
-    float: left;
-}
-
-#content-data {
-    border: 1px dotted rgba(255, 255, 255, 0.5);
-    width: 54%;
-    height: 64%;
-    padding: 22px 22px;
-    margin-right: 22px;
-    float: right;
-}
-
-.pc-item {
-    width: 100%;
-    padding: 0 22px;
-    color: #0058b3;
-    cursor: pointer;
-    transition: background-color 0.15s ease-out, color 0.15s ease-out;
-}
-
-.pc-item:hover,
-.pc-item-active {
-    background-color: #0058b3;
-    color: #fff;
-}
-
-#cd-item-nd-data,
-#cd-item-v-data {
-    width: 100%;
-    color: #0058b3;
-}
-
-#cd-item-image {
-    margin: 0 auto;
-}
-
-#cd-item-video {
-    width: 432px;
-    height: 243px;
-}
-
-#light-box-radial {
+.ci-key {
     position: absolute;
-    width: 1026px;
-    height: 609px;
-    top: 0;
-    left: 0;
-    background: url(../images/ui/light-rectangle.png) center center no-repeat;
+    left: 4px;
+    bottom: 2px;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
 }
 
-.pc-cat {
+body.touch-game .ci-key {
     display: none;
 }
 
-#inventory-hud {
+body.touch-game .consumable-item {
+    width: 52px;
+    height: 52px;
+}
+
+/* "Skip wait" appears only during a wave countdown. */
+#wave-skip {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 64px);
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+    z-index: 7100;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 210, 74, 0.45);
+    background: rgba(28, 22, 8, 0.88);
+    color: #ffd24a;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#wave-skip.is-visible {
+    display: inline-flex;
+}
+
+#wave-skip:hover,
+#wave-skip:focus-visible {
+    background: rgba(52, 40, 12, 0.95);
+    border-color: #ffd24a;
+}
+
+#wave-skip .icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* ---- Map editor ---------------------------------------------------------- */
+
+#editor-ui {
+    display: none;
     position: absolute;
-    top: 574px;
-    left: 12px;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    padding: 8px;
+    text-align: center;
+    background: rgba(5, 9, 15, 0.85);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.placeable-icon {
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    padding: 4px;
+    margin: 2px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.placeable-icon:hover,
+.placeable-icon:focus-visible {
+    border-color: #4ca1ff;
+    background: rgba(47, 143, 255, 0.18);
+}
+
+/* ---- Shared helpers ------------------------------------------------------ */
+
+.flip-vertical {
+    -moz-transform: scaleY(-1);
+    -webkit-transform: scaleY(-1);
+    -o-transform: scaleY(-1);
+    transform: scaleY(-1);
+    -ms-filter: flipv; /*IE*/
+    filter: flipv; /*IE*/
 }
 
 .flipped {
@@ -751,218 +521,59 @@ button {
     transform: scaleX(-1);
 }
 
-#hof-table {
-    width: 70%;
-    margin: 0 auto;
-    color: #fff;
-    font-size: 16px;
-    border-collapse: collapse;
-}
-
-#hof-table th {
-    border-bottom: 1px dotted #ccc;
-    margin-bottom: 6px;
-    text-align: left;
-}
-
-#hof-table tr:hover {
-    background: #000;
-}
-
-#hof-table td {
-    text-align: left;
-}
-
-#chatlog {
-    text-align: left;
-    margin: 0 auto;
-    width: 600px;
-    height: 320px;
-    padding: 12px;
-    font-size: 16px;
-    background: #fff;
-    overflow-y: scroll;
-}
-
-#chatbox {
-    width: 516px;
-    padding: 12px;
-    font-size: 16px;
-}
-
-#chatbtn {
-    width: 80px;
-    padding: 11px 12px;
-    font-size: 18px;
-}
-
-.uoh {
-    cursor: pointer;
-}
-
-.uoh:hover {
-    color: #0058b3;
-}
-
-.consumable-item {
-    height: 32px;
-    width: 32px;
-    display: inline-block;
-    position: relative;
-}
-
-.item-img,
-.ci-img {
-    transition: all 0.1s ease-out;
-}
-
-.item-img:hover,
-.ci-img:hover {
-    transform: scaleY(-1.2) scaleX(1.2);
-}
-
-.item-img:active,
-.ci-img:active {
-    transform: scaleY(-1.4) scaleX(1.4);
-}
-
-.ci-img {
-    cursor: pointer;
-    opacity: 0.75;
-}
-
-.ci-img:hover {
-    opacity: 1;
-}
-
-#settings-table {
-    margin: 0 auto;
-}
-
-.settings-table-col1 {
-    text-align: right;
-}
-
-.settings-table-col2 {
-    text-align: left;
-}
-
-.w-strength {
-    cursor: pointer;
-    padding: 0 12px;
-}
-
-.w-offense,
-.w-defense,
-.w-combined {
-    font-weight: bold;
-}
-
-.w-offense {
-    color: orange;
-}
-
-.w-defense {
-    color: cyan;
-}
-
-.w-combined {
-    color: green;
-}
-
-.w-row {
-    height: auto !important;
-    margin: 8px 0;
-}
-
-.w-row:hover {
-    background-color: #000;
-}
-
-img.desaturate{
+img.desaturate {
     -webkit-filter: grayscale(100%);
     filter: grayscale(100%);
-    filter: gray;
-    filter: url("data:image/svg+xml;utf8,<svg version='1.1' xmlns='http://www.w3.org/2000/svg' height='0'><filter id='greyscale'><feColorMatrix type='matrix' values='0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0 0 0 1 0' /></filter></svg>#greyscale");
+    opacity: 0.35;
 }
 
-/* Score screen */
-.gos-row {
-    display: flex;
-    gap: 12px;
-    justify-content: space-between;
-    height: 52px;
-
-    & .dash-sep {
-        width: 100%;
-        height: 0;
-        border-bottom: 1px dashed #fff;
-        margin-top: 26px;
-        max-width: 400px;
-        width: 80%;
-    }
+@keyframes spin {
+    100% { transform: rotate(360deg); }
 }
 
-/* Offline / PWA ---------------------------------------------------------- */
-
-/* Replaces the Font Awesome cog that used to spin next to "Loading data...". */
+/* Replacements for the old Font Awesome spinner (offline, no CDN). */
 .spinner {
     display: inline-block;
-    width: 13px;
-    height: 13px;
-    margin-right: 4px;
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
     vertical-align: -2px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    border-top-color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #4ca1ff;
     border-radius: 50%;
     animation: bt-spin 0.8s linear infinite;
 }
 
 @keyframes bt-spin {
-    to {
-        transform: rotate(360deg);
-    }
+    to { transform: rotate(360deg); }
+}
+
+.app-notice {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+    transform: translateX(-50%);
+    z-index: 10000;
+    max-width: min(560px, calc(100vw - 32px));
+    padding: 12px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 12px;
+    background: rgba(8, 14, 24, 0.96);
+    color: #eef3f8;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+    pointer-events: none;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
 @media (prefers-reduced-motion: reduce) {
     .spinner {
         animation-duration: 2.4s;
     }
-}
 
-.app-notice {
-    position: fixed;
-    left: 50%;
-    bottom: 18px;
-    transform: translateX(-50%);
-    z-index: 5000;
-    max-width: min(560px, calc(100vw - 32px));
-    padding: 10px 16px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 6px;
-    background: rgba(0, 0, 0, 0.92);
-    color: #fff;
-    font-size: 15px;
-    line-height: 1.35;
-    text-align: center;
-    pointer-events: none;
-}
-
-.app-notice[hidden] {
-    display: none;
-}
-
-.settings-note {
-    margin-top: 6px;
-    max-width: 260px;
-    color: #9fb6cc;
-    font-size: 13px;
-    line-height: 1.3;
-}
-
-.hof-empty {
-    padding: 18px 8px;
-    color: #c9c9c9;
-    font-size: 16px;
-    text-align: center;
+    #current-health,
+    .ts-bar {
+        transition: none;
+    }
 }

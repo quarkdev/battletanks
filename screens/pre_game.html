@@ -1,90 +1,195 @@
-<div id="prompt-pre-game-settings" class="overlay">
-        <div id="tank-select">
-            <div id="tank-info-wrapper">
-                <div id="tank-name-type">
-                    <span id="tank-name"></span> |
-                    <span id="tank-type"></span>
-                </div>
-                <div id="tank-next">NEXT</div>
-                <div id="tank-prev">PREV</div>
+<div id="prompt-pre-game-settings" class="overlay app-screen" role="dialog" aria-modal="true" aria-labelledby="deploy-title">
+    <div class="screen screen--wide">
+        <header class="screen-head">
+            <button type="button" class="icon-btn main-menu" aria-label="Back to main menu">
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+                <span>Menu</span>
+            </button>
+            <div class="screen-titles">
+                <p class="eyebrow">Prepare for battle</p>
+                <h1 class="screen-title" id="deploy-title">Deployment</h1>
             </div>
-            <div id="tank-is-wrapper">
-                <div id="tank-img">
-                    <div id="tank-chassis-img">
-                        <div id="tank-turret-img"></div>
+        </header>
+
+        <div class="screen-body">
+            <nav class="deploy-tabs" aria-label="Deployment sections">
+                <button type="button" class="deploy-tab is-active" data-deploy-tab="tank" aria-pressed="true">
+                    <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+                    Tank
+                </button>
+                <button type="button" class="deploy-tab" data-deploy-tab="map" aria-pressed="false">
+                    <svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg>
+                    Map
+                </button>
+            </nav>
+
+            <div class="deploy-grid">
+                <section class="panel" data-deploy-panel="tank" aria-labelledby="tank-select-title">
+                    <div class="panel-head">
+                        <div>
+                            <p class="eyebrow">Vehicle</p>
+                            <h2 id="tank-select-title">Select tank</h2>
+                        </div>
+                        <span class="panel-index" id="tank-index">1 / 1</span>
                     </div>
-                </div>
-                <div id="tank-stats">
-                    <table id="tstat-table">
-                        <tr>
-                            <td class="ts-fcol">Health</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Shield</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Shield Regeneration</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Armor</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Chassis Turn Speed</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Turret Turn Speed</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Forward Speed</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Reverse Speed</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Acceleration</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Projectile Damage</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Projectile Speed</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Firing Rate</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Critical Hit Chance</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="ts-fcol">Critical Hit Multiplier</td>
-                            <td><div class="ts-bar"></div></td>
-                        </tr>
-                    </table>
-                </div>
+
+                    <div class="tank-stage">
+                        <div class="tank-visual" aria-hidden="true">
+                            <div id="tank-img">
+                                <div id="tank-chassis-img">
+                                    <div id="tank-turret-img"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tank-identity">
+                            <h3 id="tank-name">&mdash;</h3>
+                            <span id="tank-type" class="tank-type">&mdash;</span>
+                            <p class="tank-note">Stats are relative to the best value for each attribute.</p>
+                            <p class="tank-note tank-controls">In battle: drag MOVE, hold the field to aim and fire.</p>
+                            <div class="tank-nav">
+                                <button type="button" id="tank-prev" class="btn btn-ghost">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+                                    Prev
+                                </button>
+                                <button type="button" id="tank-next" class="btn btn-ghost">
+                                    Next
+                                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tank-stats" id="tank-stats">
+                        <div class="stats-group">
+                            <h4 class="stats-group-title">Survivability</h4>
+                            <div class="stat-row">
+                                <span class="stat-label">Health</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Shield</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Shield" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Shield regeneration</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Shield regeneration" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Armor</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Armor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                        </div>
+
+                        <div class="stats-group">
+                            <h4 class="stats-group-title">Mobility</h4>
+                            <div class="stat-row">
+                                <span class="stat-label">Chassis turn speed</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Chassis turn speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Turret turn speed</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Turret turn speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Forward speed</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Forward speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Reverse speed</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Reverse speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Acceleration</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Acceleration" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                        </div>
+
+                        <div class="stats-group">
+                            <h4 class="stats-group-title">Firepower</h4>
+                            <div class="stat-row">
+                                <span class="stat-label">Projectile damage</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Projectile damage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Projectile speed</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Projectile speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Firing rate</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Firing rate" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Critical hit chance</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Critical hit chance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Critical hit multiplier</span>
+                                <div class="stat-track"><div class="ts-bar" role="progressbar" aria-label="Critical hit multiplier" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+                                <span class="stat-value">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel" data-deploy-panel="map" aria-labelledby="map-select-title">
+                    <div class="panel-head">
+                        <div>
+                            <p class="eyebrow">Map</p>
+                            <h2 id="map-select-title">Battlefield</h2>
+                        </div>
+                        <span class="panel-index" id="map-index">1 / 1</span>
+                    </div>
+
+                    <div class="map-preview" id="ms-img">
+                        <canvas id="ms-preview" width="512" height="512" aria-label="Map preview"></canvas>
+                        <span class="map-preview-tag">PREVIEW</span>
+                    </div>
+
+                    <h3 id="ms-name" class="map-name">&mdash;</h3>
+                    <div id="ms-desc" class="map-desc"></div>
+
+                    <div class="map-meta">
+                        <span class="chip" id="ms-waves">0 waves</span>
+                        <span class="chip" id="ms-drops">Drop rate 0%</span>
+                    </div>
+
+                    <div class="map-nav">
+                        <button type="button" id="ms-prev" class="btn btn-ghost">
+                            <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+                            Prev
+                        </button>
+                        <button type="button" id="ms-next" class="btn btn-ghost">
+                            Next
+                            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                        </button>
+                    </div>
+                </section>
             </div>
         </div>
-        <div id="map-select-wrapper">
-            <div id="ms-prev"></div>
-            <div id="ms-img"></div>
-            <div id="ms-info">
-                <h2 id="ms-name"></h2>
-                <p id="ms-desc"></p>
-            </div>
-            <div id="ms-next"></div>
-        </div>
-        <div class="menu-btn main-menu main-menu-gs">< MAIN MENU</div>
-        <div class="start-battle-ok menu-btn">START BATTLE ></div>
+
+        <footer class="screen-actions">
+            <button type="button" class="btn btn-ghost main-menu">
+                <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+                Main menu
+            </button>
+            <button type="button" class="btn btn-primary start-battle-ok">
+                Start battle
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </button>
+        </footer>
+    </div>
 </div>

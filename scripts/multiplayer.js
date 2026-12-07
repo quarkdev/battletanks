@@ -77,8 +77,8 @@ var MULT = (function () {
     };
     
     m.parseOutBound = function () {
-        if (!m.socket) {
-            log('<span class="ch-red">Not connected to the multiplayer server.</span>');
+        if (!m.socket || m.socket.connected === false) {
+            log('<span class="ch-red">Not connected to the multiplayer server. Check that the server is running and try again.</span>');
             return;
         }
 

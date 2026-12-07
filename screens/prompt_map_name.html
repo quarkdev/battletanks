@@ -1,7 +1,22 @@
-<div id="prompt-map-name" class="overlay">
-    <div class="menu-btn-container mbc-3">
-        <input id="map-name" type="text" value="" placeholder="Map Name" />
-        <textarea id="map-desc" placeholder="Map Description"></textarea>
-        <div id="save-map-ok" class="menu-btn">OK</div>
+<div id="prompt-map-name" class="overlay app-screen" role="dialog" aria-modal="true" aria-labelledby="prompt-map-name-title">
+    <div class="screen screen--center">
+        <div class="dialog panel">
+            <p class="eyebrow">Save map</p>
+            <h2 class="dialog-title" id="prompt-map-name-title">Name your map</h2>
+            <div class="field">
+                <label for="map-name">Map name</label>
+                <input id="map-name" class="input" type="text" value="" maxlength="60" placeholder="Map name">
+            </div>
+            <div class="field">
+                <label for="map-desc">Description</label>
+                <textarea id="map-desc" class="input" placeholder="Map description"></textarea>
+            </div>
+            <div class="dialog-actions">
+                <button type="button" id="save-map-ok" class="btn btn-primary">
+                    <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                    Save map
+                </button>
+            </div>
+        </div>
     </div>
 </div>

@@ -1,7 +1,22 @@
-<div id="prompt-map-name-export" class="overlay">
-    <div class="menu-btn-container mbc-3">
-        <input id="map-name-ex" type="text" value="" placeholder="Map Name" />
-        <textarea id="map-desc-ex" placeholder="Map Description"></textarea>
-        <div id="save-map-ex-ok" class="menu-btn">OK</div>
+<div id="prompt-map-name-export" class="overlay app-screen" role="dialog" aria-modal="true" aria-labelledby="prompt-map-export-title">
+    <div class="screen screen--center">
+        <div class="dialog panel">
+            <p class="eyebrow">Export</p>
+            <h2 class="dialog-title" id="prompt-map-export-title">Export map</h2>
+            <div class="field">
+                <label for="map-name-ex">Map name</label>
+                <input id="map-name-ex" class="input" type="text" value="" maxlength="60" placeholder="Map name">
+            </div>
+            <div class="field">
+                <label for="map-desc-ex">Description</label>
+                <textarea id="map-desc-ex" class="input" placeholder="Map description"></textarea>
+            </div>
+            <div class="dialog-actions">
+                <button type="button" id="save-map-ex-ok" class="btn btn-primary">
+                    <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                    Export
+                </button>
+            </div>
+        </div>
     </div>
 </div>

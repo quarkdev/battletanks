@@ -5,7 +5,7 @@
         var count = $('#spawn-count').val();
         var bf = buffString === '' ? '' : '|' + buffString;
         var spawn_span = '<span data-blueprint="' + bp + '|' + count + bf + '" title="Buffs { ' + buffString + ' }" onclick="$(this).remove();">' + UTIL.toTitleCase(bp.split('_').join(' ')) + ' (' + count + ')</span>';
-        
+
         if (bp !== 'default') {
             $('#wave-spawns-container').append(spawn_span);
             $('#update-wave-spawns-container').append(spawn_span);
@@ -14,13 +14,12 @@
     }
 
     function addBuff() {
-        var nb = '<span><select class="spawn-select-buff">' + UTIL.gui.makeSelectOptsFromAoS(TANK.getBuffables()) + '</select><input type="number" value="0" style="width: 42px;" /><button onclick="$(this).parent().remove()">-</button></span>';
+        var nb = '<span><select class="spawn-select-buff input"></select><input class="input" type="number" value="0" style="width: 84px;" /><button type="button" class="btn btn-ghost btn-small" onclick="$(this).parent().remove()">-</button></span>';
         $('#ss-buffs').append(nb);
     }
 
     function stringifyBuffs() {
         // save buffs as a data property using the format data-buffs="stat:val,stat:val..."
-        // stringify all buffs
         var bf = '';
 
         $('#ss-buffs').children('span').each(function () {
@@ -36,18 +35,33 @@
     }
 </script>
 
-<div id="dialog-add-spawn" class="overlay">
-    <div id="add-spawn-box">
-        <h2>Add Spawn</h2>
-        <label>Blueprint:</label>
-        <select id="spawn-select-blueprint"></select><br>
-        <label>------- Buffs -------</label>
-        <div id="ss-buffs">
-            <span><select class="spawn-select-buff"></select><input type="number" value="0" style="width: 42px;" /><button onclick="$(this).parent().remove()">-</button></span>
+<div id="dialog-add-spawn" class="overlay app-screen" role="dialog" aria-modal="true" aria-labelledby="add-spawn-title">
+    <div class="screen screen--center">
+        <div id="add-spawn-box" class="dialog panel">
+            <p class="eyebrow">Wave editor</p>
+            <h2 class="dialog-title" id="add-spawn-title">Add spawn</h2>
+
+            <div class="field">
+                <label for="spawn-select-blueprint">Blueprint</label>
+                <select id="spawn-select-blueprint" class="input"></select>
+            </div>
+
+            <div class="field">
+                <span>Stat buffs</span>
+                <div id="ss-buffs">
+                    <span><select class="spawn-select-buff input"></select><input class="input" type="number" value="0" aria-label="Buff amount"><button type="button" class="btn btn-ghost btn-small" onclick="$(this).parent().remove()">-</button></span>
+                </div>
+                <button type="button" class="btn btn-ghost btn-small" onclick="addBuff()">Add buff</button>
+            </div>
+
+            <div class="field">
+                <label for="spawn-count">Count</label>
+                <input id="spawn-count" class="input" type="number" value="1" min="0" max="60">
+            </div>
+
+            <div class="dialog-actions">
+                <button type="button" class="btn btn-primary" onclick="addSpawn()">Done</button>
+            </div>
         </div>
-        <button onclick="addBuff()">Add Buff</button>
-        <hr>
-        <span>Count: </span><input id="spawn-count" type="number" value="1" min="0" max="60" />
-        <button onclick="addSpawn()">Done</button>
     </div>
 </div>

@@ -1,19 +1,45 @@
-<div id="hof" class="overlay">
-    <h1 class="blue-text">HALL OF FAME</h1>
-        <span id="hof-spinner" style="color: #fff"><span class="spinner" aria-hidden="true"></span> Loading data...</span>
-        <table id="hof-table">
-            <thead>
-                <tr>
-                    <th></th>
-                    <th>PLAYER</th>
-                    <th>MAP</th>
-                    <th>WAVE</th>
-                    <th>SCORE</th>
-                </tr>
-            </thead>
-            <tbody>
-            </tbody>
-        </table>
-        
-        <div class="menu-btn main-menu main-menu-gs">< MAIN MENU</div>
+<div id="hof" class="overlay app-screen" role="dialog" aria-modal="true" aria-labelledby="hof-title">
+    <div class="screen">
+        <header class="screen-head">
+            <button type="button" class="icon-btn main-menu" aria-label="Back to main menu">
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+            </button>
+            <div class="screen-titles">
+                <p class="eyebrow">Leaderboard</p>
+                <h1 class="screen-title" id="hof-title">Hall of Fame</h1>
+            </div>
+            <span class="screen-badge">Global scores</span>
+            <button type="button" class="icon-btn" onclick="UTIL.getHighScores()" aria-label="Refresh scores" title="Refresh scores">
+                <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+            </button>
+        </header>
+
+        <div class="screen-body">
+            <div class="panel hof-panel">
+                <span id="hof-spinner" class="hof-status"><span class="spinner" aria-hidden="true"></span> Loading scores&hellip;</span>
+                <div class="table-wrap">
+                    <table id="hof-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Player</th>
+                                <th scope="col">Map</th>
+                                <th scope="col">Wave</th>
+                                <th scope="col">Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer class="screen-actions">
+            <button type="button" class="btn btn-ghost main-menu">
+                <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+                Main menu
+            </button>
+        </footer>
+    </div>
 </div>

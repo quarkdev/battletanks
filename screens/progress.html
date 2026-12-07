@@ -1,5 +1,16 @@
-<div id="progress" class="overlay noselect">
-    <div id="progress-text">Loading Assets...</div>
-    <progress id="progress-bar" value="0" max="100"></progress>
-    <div id="progress-text-done">...</div>
+<div id="progress" class="overlay app-screen noselect" role="status" aria-live="polite" aria-label="Loading Battle Tanks">
+    <div class="screen screen--center">
+        <div class="loading-brand">
+            <span class="brand-mark" aria-hidden="true">
+                <svg class="icon"><use href="#i-target"></use></svg>
+            </span>
+            <h1 class="loading-title">Battle Tanks</h1>
+            <p class="loading-sub">Tactical armored combat</p>
+        </div>
+
+        <div id="progress-text">Loading game assets&hellip;</div>
+        <progress id="progress-bar" value="0" max="100"></progress>
+        <div id="progress-text-done">Loading&hellip;</div>
+        <p class="loading-tip">Tip: drag the MOVE stick to drive, then touch and hold the battlefield to aim and fire. Play in landscape for the widest view.</p>
+    </div>
 </div>

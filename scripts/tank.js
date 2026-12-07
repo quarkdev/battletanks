@@ -50,57 +50,102 @@ TANK.behavior = (function () {
 TANK.upgrade = (function () {
     var upgrades = []; // all the possible upgrades to the tank
 
+    function coinIcon() {
+        return '<svg class="icon icon-sm" aria-hidden="true"><use href="#i-coins"></use></svg>';
+    }
+
     return {
         init : function () {
             /* Initialize the upgrades var. */
             upgrades = BLUEPRINT.getByType('upgrades')[0].data;
         },
         reset : function () {
-            /* Reset upgrades and write data to div*/
-            $('#upgrades_container').html(''); // empty the container first
-            var box = '';
+            /* Reset upgrades and rebuild the shop cards. */
+            $('#upgrades_container').html('');
+            var cards = [];
 
             for (var key in upgrades) {
-                upgrades[key].level = 0;
-                box += '<div id="u-passive-' + upgrades[key].id + '" class="upgrade-box" style="display: inline-block; position: relative; width: 48px; text-align: center; cursor: pointer;" onmouseover="$(this).children(\'.upgrade-hover-box\').show(); $(this).children(\'.buyout-multiplier\').css(\'opacity\', 1)" onmouseout="$(this).children(\'.upgrade-hover-box\').hide(); $(this).children(\'.buyout-multiplier\').css(\'opacity\', 0)">\
-                            <img class="item-img flip-vertical" style="position: relative; z-index: 1" src="' + upgrades[key].image + '" onclick="$(this).parent().find($(\'strong\')).html(TANK.upgrade.buy(\'' + key + '\', $(this).parent().children(\'.buyout-multiplier\').val()));" />\
-                            <span class="upgrade-cost" style="background: url(images/ui/dollar-small.png) left center no-repeat; padding-left: 14px; color: yellow;">' + upgrades[key].cost + '</span>\
-                            <input class="buyout-multiplier" type="number" value="1" style="width: 100%; opacity: 0;" oninput="TANK.upgrade.refresh()">\
-                            <div class="upgrade-hover-box" style="position: absolute; z-index: 10; width: 200px; background-color: #000; border: 1px dotted #fff; text-align: left; padding: 12px; font-size: 13px; display: none; color: #fff;">\
-                                <b>' + upgrades[key].name + '</b>\
-                                <p>' + upgrades[key].description + '</p>\
-                                Level: <strong>' + upgrades[key].level + '</strong>\
-                            </div>\
-                        </div>';
+                if (!upgrades.hasOwnProperty(key)) { continue; }
+
+                var u = upgrades[key];
+                u.level = 0;
+
+                cards.push(
+                    '<article class="shop-card upgrade-box" id="u-passive-' + key + '" data-key="' + key + '">' +
+                        '<div class="shop-card-top">' +
+                            '<div class="shop-icon"><img class="item-img flip-vertical" src="' + u.image + '" alt=""></div>' +
+                            '<div class="shop-card-copy">' +
+                                '<h3 class="shop-name">' + u.name + '</h3>' +
+                                '<span class="shop-level">Level <strong>0</strong></span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<p class="shop-desc">' + u.description + '</p>' +
+                        '<div class="shop-card-foot">' +
+                            '<span class="shop-cost">' + coinIcon() + '<span class="upgrade-cost">' + u.cost + '</span></span>' +
+                            '<div class="shop-qty" role="group" aria-label="Quantity">' +
+                                '<button type="button" class="qty-btn" aria-label="Decrease quantity" onclick="TANK.upgrade.stepQty(this, -1)"><svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg></button>' +
+                                '<input class="buyout-multiplier" type="number" value="1" min="1" max="99" inputmode="numeric" aria-label="Quantity" oninput="TANK.upgrade.refresh()">' +
+                                '<button type="button" class="qty-btn" aria-label="Increase quantity" onclick="TANK.upgrade.stepQty(this, 1)"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></button>' +
+                            '</div>' +
+                            '<button type="button" class="btn btn-primary shop-buy" onclick="TANK.upgrade.buyFrom(this)">Buy</button>' +
+                        '</div>' +
+                    '</article>'
+                );
             }
-            $('#upgrades_container').html(box);
+
+            $('#upgrades_container').html(cards.join(''));
+            TANK.upgrade.refresh();
         },
         refresh : function () {
-            /* Desaturate upgrades that are above current gold. */
+            /* Update affordability, levels and the wallet. */
+            if (typeof tanks === 'undefined' || !tanks[0]) { return; }
+
+            var coins = tanks[0].config.coins;
             var ub = document.getElementsByClassName('upgrade-box');
+
             for (var i = 0; i < ub.length; i++) {
-                // get cost
-                var cost = parseInt(ub[i].getElementsByClassName('upgrade-cost')[0].innerHTML);
-                // get multiplier
-                var multiplier = parseInt(ub[i].getElementsByClassName('buyout-multiplier')[0].value);
-                // determine if item is affordable
-                var affordable = player.config.coins > cost * multiplier;
-                if (affordable) {
-                    $(ub[i].getElementsByClassName('item-img')[0]).removeClass('desaturate');
-                }
-                else {
-                    $(ub[i].getElementsByClassName('item-img')[0]).addClass('desaturate');
+                var box = ub[i];
+                var costEl = box.getElementsByClassName('upgrade-cost')[0];
+                var multEl = box.getElementsByClassName('buyout-multiplier')[0];
+                if (!costEl || !multEl) { continue; }
+
+                var cost = parseInt(costEl.innerHTML, 10) || 0;
+                var multiplier = Math.max(1, parseInt(multEl.value, 10) || 1);
+                var affordable = coins >= cost * multiplier;
+                var img = box.getElementsByClassName('item-img')[0];
+
+                if (img) { $(img).toggleClass('desaturate', !affordable); }
+                $(box).toggleClass('is-affordable', affordable);
+
+                var key = box.getAttribute('data-key');
+                if (key && upgrades[key]) {
+                    $(box).find('.shop-level strong').text(upgrades[key].level);
                 }
             }
+
+            TANK.upgrade.updateWallet();
+        },
+        updateWallet : function () {
+            var coins = (typeof tanks !== 'undefined' && tanks[0]) ? tanks[0].config.coins : 0;
+            $('.shop-gold-value').text(coins);
+        },
+        stepQty : function (el, delta) {
+            var input = $(el).closest('.shop-card').find('.buyout-multiplier')[0];
+            if (!input) { return; }
+
+            var value = parseInt(input.value, 10) || 1;
+            input.value = Math.max(1, Math.min(99, value + delta));
+            TANK.upgrade.refresh();
+        },
+        buyFrom : function (el) {
+            var card = $(el).closest('.shop-card');
+            TANK.upgrade.buy(card.attr('data-key'), card.find('.buyout-multiplier').val());
         },
         buy : function (key, size) {
             /* Acquire the upgrade in exchange for a fixed cost. */
-            size = parseInt(size); // clean size var
-            
-            if (size < 1) {
-                // prevent neutral/negative multipliers
-                return;
-            }
+            size = Math.max(1, parseInt(size, 10) || 1);
+
+            if (typeof tanks === 'undefined' || !tanks[0]) { return; }
 
             // Check if player can afford
             if (tanks[0].config.coins >= upgrades[key].cost * size) {
@@ -110,13 +155,13 @@ TANK.upgrade = (function () {
                 // Apply upgrades
                 for (var i = 0; i < upgrades[key].stats.length; i++) {
                     tanks[0].config[upgrades[key].stats[i].stat] += upgrades[key].stats[i].value * size;
-                    
+
                     if (key === 'maxHealth') {
-                        tanks[0].config['health'] = tanks[0].config['maxHealth'];
+                        tanks[0].config.health = tanks[0].config.maxHealth;
                         renderExtern();
                     }
                     else if (key === 'maxAmmo') {
-                        tanks[0].config['ammo'] = tanks[0].config['maxAmmo'];
+                        tanks[0].config.ammo = tanks[0].config.maxAmmo;
                         $('#ammo-count').html(tanks[0].config.maxAmmo);
                     }
                 }
@@ -130,6 +175,7 @@ TANK.upgrade = (function () {
                 // Play sound
                 gold_pick_sound.get();
             }
+
             TANK.upgrade.refresh();
             return upgrades[key].level;
         }
@@ -137,80 +183,122 @@ TANK.upgrade = (function () {
 }());
 
 /*
-* TANK Consumable module (powerup consumables)
+*   TANK Consumable Module (powerup consumables)
 */
 TANK.consumable = (function() {
     var inventory = [];
     var MAX_INVENTORY_SLOTS = 5;
-        
+
+    function coinIcon() {
+        return '<svg class="icon icon-sm" aria-hidden="true"><use href="#i-coins"></use></svg>';
+    }
+
     return {
         reset : function () {
-            /* Reset upgrades and write data to div*/
+            /* Reset inventory and rebuild the consumable cards. */
             inventory = [];
-            $('#consumables_container').html(''); // empty the container first
-            var box = '';
-
+            $('#consumables_container').html('');
+            var cards = [];
             var pups = PUP.getSlugs();
+
             for (var i = 0; i < pups.length; i++) {
                 if (pups[i].slug === 'gold-coin' || pups[i].slug === 'ammo') continue; // exclude gold coin and ammo powerups
-                box += '<div id="c-powerup-' + i + '" class="consumable-box" style="display: inline-block; position: relative; width: 48px; text-align: center; cursor: pointer;" onmouseover="$(this).children(\'.consumable-hover-box\').show(); $(this).children(\'.buyout-multiplier\').css(\'opacity\', 1)" onmouseout="$(this).children(\'.consumable-hover-box\').hide(); $(this).children(\'.buyout-multiplier\').css(\'opacity\', 0)">\
-                            <img style="position: relative; z-index: 1;" class="item-img flip-vertical" src="' + PowerUpImages.get(pups[i].slug).src + '" onclick="TANK.consumable.buy(\'' + pups[i].slug + '\', $(this).parent().children(\'.buyout-multiplier\').val());" />\
-                            <span class="consumable-cost" style="background: url(images/ui/dollar-small.png) left center no-repeat; padding-left: 14px; color: yellow;">' + pups[i].cost + '</span>\
-                            <input class="buyout-multiplier" type="number" value="1" style="width: 100%; opacity: 0;" oninput="TANK.consumable.refresh()">\
-                            <div class="consumable-hover-box" style="position: absolute; z-index: 10; width: 220px; background-color: #000; border: 1px dotted #fff; text-align: left; padding: 12px; font-size: 13px; display: none; color: #fff;">\
-                                <b>' + UTIL.toTitleCase(pups[i].slug.split('-').join(' ')) + '</b>\
-                                <p>' + pups[i].desc + '</p>\
-                            </div>\
-                        </div>';
+
+                var name = UTIL.toTitleCase(pups[i].slug.split('-').join(' '));
+
+                cards.push(
+                    '<article class="shop-card consumable-box" id="c-powerup-' + i + '" data-key="' + pups[i].slug + '">' +
+                        '<div class="shop-card-top">' +
+                            '<div class="shop-icon"><img class="item-img flip-vertical" src="' + PowerUpImages.get(pups[i].slug).src + '" alt=""></div>' +
+                            '<div class="shop-card-copy">' +
+                                '<h3 class="shop-name">' + name + '</h3>' +
+                                '<span class="shop-level">Stacks in your inventory</span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<p class="shop-desc">' + pups[i].desc + '</p>' +
+                        '<div class="shop-card-foot">' +
+                            '<span class="shop-cost">' + coinIcon() + '<span class="consumable-cost">' + pups[i].cost + '</span></span>' +
+                            '<div class="shop-qty" role="group" aria-label="Quantity">' +
+                                '<button type="button" class="qty-btn" aria-label="Decrease quantity" onclick="TANK.consumable.stepQty(this, -1)"><svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg></button>' +
+                                '<input class="buyout-multiplier" type="number" value="1" min="1" max="99" inputmode="numeric" aria-label="Quantity" oninput="TANK.consumable.refresh()">' +
+                                '<button type="button" class="qty-btn" aria-label="Increase quantity" onclick="TANK.consumable.stepQty(this, 1)"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></button>' +
+                            '</div>' +
+                            '<button type="button" class="btn btn-primary shop-buy" onclick="TANK.consumable.buyFrom(this)">Buy</button>' +
+                        '</div>' +
+                    '</article>'
+                );
             }
-            $('#consumables_container').html(box);
+
+            $('#consumables_container').html(cards.join(''));
             TANK.consumable.updateInventoryHUD();
+            TANK.consumable.refresh();
         },
         refresh : function () {
-            /* Desaturate upgrades that are above current gold. */
+            /* Update affordability and the wallet. */
+            if (typeof tanks === 'undefined' || !tanks[0]) { return; }
+
+            var coins = tanks[0].config.coins;
             var ub = document.getElementsByClassName('consumable-box');
+
             for (var i = 0; i < ub.length; i++) {
-                // get cost
-                var cost = parseInt(ub[i].getElementsByClassName('consumable-cost')[0].innerHTML);
-                // get multiplier
-                var multiplier = parseInt(ub[i].getElementsByClassName('buyout-multiplier')[0].value);
-                // determine if item is affordable
-                var affordable = player.config.coins > cost * multiplier;
-                if (affordable) {
-                    $(ub[i].getElementsByClassName('item-img')[0]).removeClass('desaturate');
-                }
-                else {
-                    $(ub[i].getElementsByClassName('item-img')[0]).addClass('desaturate');
-                }
+                var box = ub[i];
+                var costEl = box.getElementsByClassName('consumable-cost')[0];
+                var multEl = box.getElementsByClassName('buyout-multiplier')[0];
+                if (!costEl || !multEl) { continue; }
+
+                var cost = parseInt(costEl.innerHTML, 10) || 0;
+                var multiplier = Math.max(1, parseInt(multEl.value, 10) || 1);
+                var affordable = coins >= cost * multiplier;
+                var img = box.getElementsByClassName('item-img')[0];
+
+                if (img) { $(img).toggleClass('desaturate', !affordable); }
+                $(box).toggleClass('is-affordable', affordable);
             }
+
+            TANK.consumable.updateWallet();
+        },
+        updateWallet : function () {
+            var coins = (typeof tanks !== 'undefined' && tanks[0]) ? tanks[0].config.coins : 0;
+            $('.shop-gold-value').text(coins);
+        },
+        stepQty : function (el, delta) {
+            var input = $(el).closest('.shop-card').find('.buyout-multiplier')[0];
+            if (!input) { return; }
+
+            var value = parseInt(input.value, 10) || 1;
+            input.value = Math.max(1, Math.min(99, value + delta));
+            TANK.consumable.refresh();
+        },
+        buyFrom : function (el) {
+            var card = $(el).closest('.shop-card');
+            TANK.consumable.buy(card.attr('data-key'), card.find('.buyout-multiplier').val());
         },
         buy : function (key, size) {
             /* Acquire the consumable for a fixed cost. */
-            size = parseInt(size);
-            
-            if (size < 1) {
-                // prevent neutral/negative multipliers
-                return;
-            }
-            
-            // Check if player can afford
+            size = Math.max(1, parseInt(size, 10) || 1);
+
+            if (typeof tanks === 'undefined' || !tanks[0]) { return; }
+
             var pup = PUP.getSlug(key);
+            if (!pup) { return; }
+
+            // Check if player can afford
             if (tanks[0].config.coins >= pup.cost * size) {
                 var stackSize = 0;
-                
+
                 // check if identical powerup is already in inventory
-                var indexInInventory = -1; // index of identical powerup in inventory
+                var indexInInventory = -1;
                 for (var i = 0; i < inventory.length; i++) {
                     if (inventory[i].item === key) {
                         indexInInventory = i;
                         break;
                     }
                 }
-                
+
                 // if identical powerup is NOT found, push new item if there are some free slots
                 if (indexInInventory === -1) {
-                    if (inventory.length === MAX_INVENTORY_SLOTS) return; 
-                    
+                    if (inventory.length === MAX_INVENTORY_SLOTS) { return; }
+
                     inventory.push({
                         item: key,
                         stacks: size
@@ -222,16 +310,16 @@ TANK.consumable = (function() {
                     inventory[indexInInventory].stacks += size;
                     stackSize = inventory[indexInInventory].stacks;
                 }
-                
+
                 // if yes, decrease player gold
                 tanks[0].config.coins -= pup.cost * size;
-                
+
                 // Update coin count in hud
                 $('#gold-count').html(tanks[0].config.coins);
 
                 // Play sound
                 gold_pick_sound.get();
-                
+
                 TANK.consumable.updateInventoryHUD();
                 TANK.consumable.refresh();
                 return stackSize;
@@ -239,29 +327,38 @@ TANK.consumable = (function() {
         },
         use : function (index) {
             /* Use a consumable. */
-            
+
             // check if we have a consumable at index
             if (inventory.length <= index) return; // no consumable
-            
+
             PUP.create(inventory[index].item, -200, -200).use(tanks[0]); // create a powerup outside of the gameworld, then use it.
             inventory[index].stacks -= 1; // take 1 stack away
-            
+
             // if stack size is zero, remove it from inventory
             if (inventory[index].stacks === 0) {
                 inventory.splice(index, 1);
             }
-        
+
             // update inventory hud
             TANK.consumable.updateInventoryHUD();
         },
         updateInventoryHUD : function () {
             /* Update inventory HUD contents. */
-            var hud = '';
-            
+            var hud = '<div class="inventory-row">';
+
             for (var i = 0; i < inventory.length; i++) {
-                hud += '<div class="consumable-item" onclick="TANK.consumable.use('+i+')"><img id="ci-img-'+i+'" class="flip-vertical ci-img" src="' + PowerUpImages.get(inventory[i].item).src + '" /><div style="width: 100%; height: 12px; position: absolute; top: -12px; color: #fff; background-color: #000; text-align: center; font-size: 10px;">' + inventory[i].stacks + '</div></div>';
+                var item = inventory[i];
+                var name = UTIL.toTitleCase(item.item.split('-').join(' '));
+
+                hud += '<button type="button" class="consumable-item" onclick="TANK.consumable.use(' + i + ')" ' +
+                            'aria-label="Use ' + name + ', ' + item.stacks + ' left" title="' + name + ' (' + item.stacks + ' left)">' +
+                            '<img id="ci-img-' + i + '" class="flip-vertical ci-img" src="' + PowerUpImages.get(item.item).src + '" alt="">' +
+                            '<span class="ci-stack">' + item.stacks + '</span>' +
+                            '<span class="ci-key" aria-hidden="true">' + (i + 1) + '</span>' +
+                        '</button>';
             }
-            
+
+            hud += '</div>';
             $('#inventory-hud').html(hud);
         }
     };
